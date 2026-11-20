@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pax</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAALDklEQVR42u1ae4yU1RX/nXu/75uZndmdfczyWEHYZbcY3C2rPBQjryAFEUsatxJAsabx0ZrYgIYmaqutaf9pA2mbUB9FJWKtCUYTxbRWohsiapAIrpKqW/tCWVh2l13Y2Z2Ze8/pH98y7MLO7DfLUmrizfzzTe4995xzz/scEhF8lZfCV3x9TcDFXs6YQxQRZhYRIlJKARj8SURjex2NrRJba7XW57PhohEgIiKilGLmt956a/fu3S0tLe3t7QASiUR9ff2SJUsWLVrkOA4zE9GYPYWMxfKFRESef/75xsbGXHc1NDQ8++yzZx05z4UxwZ6ZU6nU+vXrByyDUo7j6EHLcRxfHwCsWbMmmUz6py4+AcxsjDHGrFy5EsBgRIcxeUo5jgNg6dKl6XTaGHP+NIySABbxbzbGiMgDDzwAwPO8IELrb9u4caN/nAdBu+AEWBYz+Cq2luWTTz7xBSagXhKR1lop1dLSYlnE2iw8w2ILJCWoI2OBAIqgCQL0ZNCVRjLDirDtD08aY4iCGjTfJzDzE48/pghJw11p9GQggCYoggAsY+rIWKAIAN5px+tf4lA3utKwgiKtLyuVna/+lYgscwHughnAS3/e7b5vPzupezPQCmUeZsTxrSrMqwTRmUvP1w9YgSZ81oNfH8K77bACT8MhQEQ09XZ2/e3OadLbBSIEdyn+5nDssidaY+PGkxEQGUHaQhOuqsT9M/CNkoGrzysW8kG8cQTr38Y77Sh2UeohouEQHILnICZJZfpHGYeZVNQmQw4cEocQ0Sj1UOzi3Xbc9jbeOAJNsHIeBLBAE5qP4v79YEGJCyuwMqAPAghDvBh5RaOMArwIwjFmCMiXex9+iQsW3P8+mo9C0wj6oPJgT4TDSTz0ATwFR53DDCIx4pbGwxNrABAVENj69io0fqpXlhAjGGq+rMBR8DQe+gCHkwP6MJoXIGDLIXSlEVLDgxC2OoL4FdcNiHUBFCgA8cYlOkpi7bDsCyl0pbHlEGgUIuRbgI9P4M02xD0YycVIxWlULFxLSgnbAgIwZoASi26RTE7KjSDu4c2j+PgEVO5HGJ4Af/NrXyDFeRmglO2zxTPq47OWQ4SUDsZ9DeH4zMUlDVeaJOc5RUDK4rUvzqAUlADfmxzsgqcwsmlkTFr3CAoMjyet+xkoD2IDSHsKB7oGfGhQAgQgoCeDo/1w1QjGnZQ2vbb0yjmVS9YLW9IjeEbSWthWLFhdetW1ptfmfzQRuArH+tCTAeWgNacS9xmkLCiQSJDt5yl3/MqNVwoz8pgjUiLixMqm3r2ZUxwkdiIgxegzhVshT8ElSDCh5pSEJ1ZW37MVwpQ7nCalwDz17t9FJldxShDA8grgEjxVCAE+W+IeykOwgiCvQFpnus245U3jrr9LrBlWkEg7Yk3lktsmfHtdpttQkMyYYAXlIcS9M4gFegE/gmgoQ8oGLbz4ylBz72+idXPEmrOEm5QWa4qqZ07buNUkLZEOWPNJWTSU5YspVC7JA3DjpJFjqSGO2ZJyQ5c9vNMtHS9skZUlpYStU1wx/eEXVbhIDAU3WZpw46Sc7M9nRllwRTmWVaEzDVcNZyCEISzMwgxmCBORTZrwpEunP/KyckMQgJQfNpB2p//0xaLqabbXEBGEwafPiv87m8OuQmcay6pwRXm+0DpnOO3/25nC7Xvxj1Mo85Cx4rtbUpo0QZ9WQt/CCYQBBqeNE3faX9/56S++m42cazftGH/DOtNtlOdAgRRAyJpGYcBCBsF3NXWlUR3D09egPJTvBfLlA3I6ntuwTw50cCKmnQgA2D6YUydt7wnb1ysmBRFyXOVFVDimIzFdVEQK3jgceemVz355szDX/fi5qpub0scgFrYvaftO2r5Tku5nmyEicjwdieloqRMr1hEAMH04fso2Vqgtc2hS0QAao0xoGFDglKg/HsG2vceO7ftL98E3ez9vSR8/bHtPcLp/sJFRoYiOlLjxhFtRFRo3taRhbueeVziTTiy+qeej91JH/5nuPGK6223yJKf7xJ6x7coL62ipl7gkWv3NeOPicXOWff+acWsnIkTMUOp8ClvWWhHpPdnz6IObyioShUb84Yk14YnTCj1VVpF49MFNvSd7sgiMsirhH25tba1vaMhaQ9IOKQXyLQkNMV1EIEVKkdLKDZF2EovXJRavI+0oN0RKk1K+Wg93kEgp0k7W/jY0NLS2to5IA/Jgb61ta2urrq4G4LpuQdVM35dV37O1+p6t2c/g6Y7rugCqq6vb2tp8TAomwK9YrVq1yse+4HRRKQD1W96t3/Je9rOg5V+6atWqLDIFEOAfaG5uBjCaajgRAF1UMmdn95ydPbqopOCUzfdiWgNobm7OQ4PKpdkAtm3bNro6uJ8fx+pmu6UlbmlxrG52oUlzVpaI6KmnnsqiFCwfEHEcxxizd+9ev3w7uheIz1pODshBfPby0b2AX/rdu3evMcZxnGFpyMmVjo6Otra2PKTnTXktKVU6+3oxkAxKZ60gpQtKmgcLwpEjRzo6OgoIp/1jqVQqk8mMptqjNESKahqjtZdzSjgt0doZRTUzgyfNZ61MJpNKpXKxUuUq2kSj0XA4PKp6FQFILFqrIyRsha2OUGLR2tFJEYBwOByNRrOIBSJARMrKyiZPnpzrWL6gmq0KRSsWrrH9IKVIKduPioVrVDgqbAuiwb968uTJZWVlfk07cEJjrVJq/vz52VZpQfJTMb+paEoV91uQAinut0VTqiqubSpUivy27Pz585VS1tpCEhoiALfeeuuAswiMP4RJO1U3beLMGYYREWekqmkTaQ3hQEnqoDjNb73lEgSVy4Mw87x585YtW2at9RtbQTJjYa687nvFl8+wSR6ckdkkF8+YUXnd7cJMwTyj4zjW2uXLl1999dXMnMuf5gyn/W5ua2trY2Njf3+//0/+94aIW1I588mP3HiFGAwpOgiTg0x3x8E76jM97SBCXmi+3IbD4QMHDtTW1vod6MLKKn7Luq6ubvv27b5DyRNTkNIEgsi0+54Jja/k9DklE1KcltD4ymn3PQ0RAuVRBq2170C3b99eV1fHzPk6n/lDEWNMU1PTjh07PM/zpwT8/pzv5JVSWmulHd9c1tz7eGLR9abHDiskpLXpsYlFK2rufczfr7RzLjSttbXW87wdO3Y0NTUZY/IHYwFaTNZqrffv379hw4Y9e/YMuydSVTvlB1sSC1dmekaqFrJ1S/Tx5lf/9fsNfV+2DrtnwYIFmzdvnjVrVpDBikCtxSygXbt2vfDCC/v27fPD9Hg8Xl9/+fGG78g16yLlsUwO3p9Ng7VuiU52nnLfea78w5daPjrU3X1Caz1hwoS5c+euXr16xYoVwcdCgvZGBwsiM3d2dlpro8UlsaLIb/+Nxw+iTFtLQW28Fttp9Y+uxF2X4FSyr/dkj9a6vLx88BUB/U9h0yq+NxnMGGb+vIfXvK1dRRLUWUAAEfnTtfbSmBqM6Lnwx3hiy1eyIQkRqdpS55Ya6kgNV/8a1sArdKZwWy1NLXH8enV2+fAv+MgZDVlgwQ+nY2kVjvXDoXzdaUVwCEf7ccMk3Fk30EccAuuiDDz5Bex+i59/iJf/g7BGRJ/dj/A/+wxSjJum4CcNcFS+etv/emIrW4TfdRjP/B2f9sDIwOADTjeAXYXpJbi9Fsurhhz5vxk5O81pI9h3HPuO4/NT6M6AgLiLmmLMTWBOxUDZmGhssL8AQ38jTTcEHOG4aARgwEQOSIivloM/x3jo8kIQgK8nd78m4Cu1/gspC/gv9BSZAQAAAABJRU5ErkJggg==">
+<style>
+  :root{
+    --bg:#0d0e12; --panel:rgba(28,28,33,.78); --panel-solid:#1c1c21; --line:rgba(255,255,255,.09);
+    --text:#ecebe6; --muted:#9a988f; --accent:#d97757; --accent2:#e8a383; --user:#2b2b31;
+    --pos:120,170,255; --neg:255,140,95;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--bg);color:var(--text);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+  #net{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+  #app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;pointer-events:none}
+  #app>*{pointer-events:auto}
+  header{display:flex;align-items:center;gap:14px;padding:12px 18px;background:linear-gradient(rgba(13,14,18,.9),rgba(13,14,18,0));}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:19px;letter-spacing:.2px}
+  .logo{width:32px;height:32px;border-radius:9px;background:#fff;background-size:cover;background-position:center;flex:none}
+  .stats{display:flex;gap:8px;flex-wrap:wrap;margin-left:6px}
+  .chip{font-size:12px;color:var(--muted);background:rgba(255,255,255,.05);border:1px solid var(--line);padding:4px 9px;border-radius:999px;white-space:nowrap}
+  .chip b{color:var(--text);font-weight:600}
+  .actions{margin-left:auto;display:flex;gap:8px;position:relative}
+  button{font:inherit;cursor:pointer;border:none}
+  .ghost{background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--line);padding:7px 12px;border-radius:10px;font-size:13px}
+  .ghost:hover{background:rgba(255,255,255,.11)}
+  .primary{background:var(--accent);color:#1b1310;padding:10px 14px;border-radius:10px;font-weight:600}
+  .primary:hover{background:var(--accent2)}
+  .primary:disabled{opacity:.45;cursor:not-allowed}
+  #menu{display:none;position:absolute;right:0;top:40px;background:var(--panel-solid);border:1px solid var(--line);border-radius:12px;padding:6px;min-width:220px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+  #menu.open{display:block}
+  #menu .who{padding:8px 10px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line);margin-bottom:4px;word-break:break-all}
+  #menu button{display:block;width:100%;text-align:left;background:none;color:var(--text);padding:8px 10px;border-radius:8px;font-size:13px}
+  #menu button:hover{background:rgba(255,255,255,.07)}
+  #menu button.danger{color:#ff8f7a}
+  #progress{height:0;overflow:hidden;margin:0 auto;width:min(720px,92%);transition:height .2s}
+  #progress.on{height:26px}
+  #progressTrack{height:4px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
+  #progressBar{height:100%;width:0;background:var(--accent);transition:width .15s}
+  #progressText{font-size:11px;color:var(--muted);margin-top:4px;display:block;text-align:center}
+  #chat{flex:1;overflow-y:auto;pointer-events:auto}
+  #messages{width:min(760px,92%);margin:0 auto;padding:18px 0 30px;display:flex;flex-direction:column;gap:18px}
+  .msg{display:flex;gap:12px;align-items:flex-start;animation:pop .25s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+  .msg.user{justify-content:flex-end}
+  .msg.user .bubble{background:var(--user);border:1px solid var(--line);padding:10px 15px;border-radius:18px 18px 4px 18px;max-width:78%;white-space:pre-wrap;line-height:1.5}
+  .msg.pax{flex-direction:column;align-items:center;gap:8px}
+  .msg.pax .av{flex:none;width:34px;height:34px;border-radius:10px;background:#fff;background-size:cover;background-position:center;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+  .msg.pax .bubble{background:rgba(13,14,18,.72);backdrop-filter:blur(6px);border:1px solid var(--line);padding:10px 15px;border-radius:18px;max-width:84%;text-align:center;font-family:Georgia,"Times New Roman",serif;font-size:16.5px;line-height:1.6;white-space:pre-wrap}
+  .msg.note{justify-content:center}
+  .msg.note .bubble{font-size:12px;color:var(--muted);background:rgba(13,14,18,.7);border:1px dashed var(--line);padding:6px 12px;border-radius:999px}
+  .dots span{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:var(--muted);animation:bl 1s infinite}
+  .dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+  @keyframes bl{0%,100%{opacity:.25}50%{opacity:1}}
+  .empty{text-align:center;margin-top:12vh;color:var(--muted)}
+  .empty .biglogo{width:84px;height:84px;border-radius:22px;margin:0 auto 18px;box-shadow:0 6px 30px rgba(0,0,0,.5)}
+  .empty h1{font-family:Georgia,serif;font-weight:400;font-size:34px;color:var(--text);margin-bottom:10px}
+  .empty p{max-width:460px;margin:0 auto;line-height:1.55;background:rgba(13,14,18,.65);padding:8px 12px;border-radius:12px}
+  #composerWrap{width:min(760px,92%);margin:0 auto 16px}
+  #composer{display:flex;align-items:flex-end;gap:8px;background:rgba(36,36,42,.88);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.13);border-radius:22px;padding:10px 10px 10px 16px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+  #composer:focus-within{border-color:rgba(217,119,87,.55)}
+  #input{flex:1;background:none;border:none;outline:none;color:var(--text);font:inherit;font-size:15.5px;resize:none;max-height:200px;line-height:1.5;padding:6px 0}
+  #input::placeholder{color:#77756e}
+  #send{width:36px;height:36px;border-radius:11px;background:var(--accent);display:grid;place-items:center;flex:none}
+  #send:disabled{opacity:.35}
+  #send svg{width:18px;height:18px}
+  .hint{text-align:center;font-size:11.5px;color:var(--muted);margin-top:8px;text-shadow:0 1px 4px #000}
+  /* learning log */
+  /* sidebar with chats */
+  #side{position:fixed;left:0;top:0;bottom:0;width:260px;z-index:3;background:rgba(13,14,18,.88);backdrop-filter:blur(10px);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:12px 10px;gap:8px;transform:translateX(-100%);transition:transform .2s}
+  body.sideOpen #side{transform:none}
+  body.sideOpen #app{margin-left:260px}
+  #app{transition:margin-left .2s}
+  #side .top{display:flex;gap:8px;align-items:center}
+  #side .top .primary{flex:1;padding:9px 12px;font-size:14px}
+  #sideClose{background:rgba(255,255,255,.06);color:var(--muted);width:36px;height:36px;border-radius:10px;font-size:16px;border:1px solid var(--line)}
+  .sideLabel{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;padding:6px 6px 0}
+  #chatList{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:2px;min-height:60px}
+  .citem{display:flex;align-items:center;gap:4px;padding:8px 8px 8px 10px;border-radius:9px;cursor:pointer;font-size:13.5px;color:#d6d4cc}
+  .citem:hover{background:rgba(255,255,255,.06)}
+  .citem.on{background:rgba(217,119,87,.16);color:#fff}
+  .citem .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .citem button{background:none;color:var(--muted);font-size:13px;padding:2px 5px;border-radius:6px;opacity:0}
+  .citem:hover button,.citem.on button{opacity:1}
+  .citem button:hover{background:rgba(255,255,255,.1);color:var(--text)}
+  .citem button.del.armed{color:#ff8f7a;opacity:1}
+  .citem input{flex:1;background:#131317;border:1px solid rgba(217,119,87,.6);color:var(--text);border-radius:6px;padding:3px 6px;font:inherit;font-size:13px;outline:none;min-width:0}
+  .noChats{font-size:12.5px;color:var(--muted);padding:8px 10px}
+  #btnSide{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--text);width:36px;height:34px;border-radius:10px;font-size:16px}
+  body.sideOpen #btnSide{display:none}
+  #log{flex:none;max-height:42%;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:9px 10px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10.5px;display:flex;flex-direction:column;overflow:hidden}
+  #log.hidden{display:none}
+  #log h3{font-family:ui-sans-serif,system-ui;font-size:12px;font-weight:600;color:var(--accent2);margin-bottom:6px;display:flex;justify-content:space-between}
+  #log h3 button{background:none;color:var(--muted);font-size:14px}
+  #logLines{overflow:hidden;display:flex;flex-direction:column;gap:3px}
+  .ll{color:#c9c7bf;flex:none;line-height:1.4;padding-bottom:3px;border-bottom:1px solid rgba(255,255,255,.04)}
+  .ll .w{color:#fff}.ll .t{color:var(--accent2)}.ll .up{color:rgb(var(--pos))}.ll .dn{color:rgb(var(--neg))}.ll .m{color:var(--muted)}
+  @media (max-width:900px){.stats{display:none} body.sideOpen #app{margin-left:0} #side{box-shadow:0 0 40px rgba(0,0,0,.6)}}
+  /* modals */
+  .overlay{position:fixed;inset:0;background:rgba(5,5,8,.62);backdrop-filter:blur(4px);z-index:10;display:none;align-items:center;justify-content:center;padding:16px}
+  .overlay.open{display:flex}
+  .modal{background:var(--panel-solid);border:1px solid var(--line);border-radius:18px;width:min(440px,100%);padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+  .modal.wide{width:min(620px,100%)}
+  .modal h2{font-family:Georgia,serif;font-weight:400;font-size:26px;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+  .modal .sub{color:var(--muted);font-size:13.5px;line-height:1.5;margin-bottom:16px}
+  .tabs{display:flex;background:rgba(255,255,255,.05);border-radius:10px;padding:3px;margin-bottom:14px}
+  .tabs button{flex:1;background:none;color:var(--muted);padding:8px;border-radius:8px;font-size:13px}
+  .tabs button.on{background:rgba(255,255,255,.1);color:var(--text)}
+  label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+  input[type=text],input[type=email],input[type=password],textarea.big{width:100%;background:#131317;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;outline:none}
+  input:focus,textarea.big:focus{border-color:rgba(217,119,87,.6)}
+  textarea.big{min-height:170px;resize:vertical;line-height:1.5}
+  .row{display:flex;gap:10px;margin-top:16px;align-items:center}
+  .row .primary{flex:1}
+  .err{color:#ff8f7a;font-size:12.5px;margin-top:10px;min-height:16px}
+  .ok{color:#9fd49a}
+  .linkbtn{background:none;color:var(--muted);font-size:12.5px;text-decoration:underline;margin-top:12px;display:block;width:100%;text-align:center}
+  .warn{font-size:12px;background:rgba(217,119,87,.12);border:1px solid rgba(217,119,87,.35);color:#f0c2ae;border-radius:10px;padding:9px 11px;margin-bottom:12px;line-height:1.45}
+  .drop{border:1.5px dashed rgba(255,255,255,.2);border-radius:12px;padding:14px;text-align:center;color:var(--muted);font-size:13px;margin-top:10px;cursor:pointer}
+  .drop.over{border-color:var(--accent);color:var(--text)}
+  #fileList{font-size:12px;color:var(--muted);margin-top:6px}
+  /* attachments */
+  #tray{display:none;gap:8px;flex-wrap:wrap;padding:0 4px 8px}
+  #tray.on{display:flex}
+  .att{position:relative;display:flex;align-items:center;gap:8px;background:rgba(36,36,42,.92);border:1px solid var(--line);border-radius:12px;padding:6px 28px 6px 6px;font-size:12.5px;max-width:230px}
+  .att img{width:44px;height:44px;object-fit:cover;border-radius:8px;flex:none}
+  .att .ficon{width:44px;height:44px;border-radius:8px;background:rgba(217,119,87,.18);color:var(--accent2);display:grid;place-items:center;font-size:11px;font-weight:700;flex:none;text-transform:uppercase}
+  .att .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .att .x{position:absolute;top:4px;right:6px;background:none;color:var(--muted);font-size:15px;line-height:1}
+  #attach{width:36px;height:36px;border-radius:11px;background:rgba(255,255,255,.06);color:var(--text);display:grid;place-items:center;flex:none;align-self:flex-end}
+  #attach:hover{background:rgba(255,255,255,.12)}
+  #attach svg{width:19px;height:19px}
+  .bubble .imgs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;justify-content:flex-end}
+  .bubble .imgs img{max-width:220px;max-height:220px;border-radius:12px;display:block;cursor:zoom-in}
+  .bubble .files{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;justify-content:flex-end}
+  .bubble .fchip{font-size:12px;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+  .msg.user .bubble.media{background:none;border:none;padding:0}
+  .msg.user .bubble.media .txt{background:var(--user);border:1px solid var(--line);padding:10px 15px;border-radius:18px 18px 4px 18px;display:inline-block;text-align:left}
+  .msg.user .bubble.media{text-align:right}
+  #dropHint{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(13,14,18,.75);border:3px dashed var(--accent);font-size:20px;font-family:Georgia,serif;pointer-events:none}
+  #dropHint.on{display:flex}
+  #viewer{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;cursor:zoom-out}
+  #viewer.open{display:flex}
+  #viewer img{max-width:92vw;max-height:92vh;border-radius:8px}
+  .logo,.msg.pax .av{background-image:url("data:image/png;base64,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")}
+  .modal h2 .logo{width:40px;height:40px;border-radius:11px}
+  #toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--panel-solid);border:1px solid var(--line);padding:8px 14px;border-radius:10px;font-size:13px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}
+  #toast.on{opacity:1}
+</style>
+</head>
+<body>
+<canvas id="net"></canvas>
+
+<div id="app">
+  <header>
+    <button id="btnSide" title="Show chats" aria-label="Show chats">☰</button>
+    <div class="brand"><div class="logo" role="img" aria-label="Pax logo"></div><span>Pax</span></div>
+    <div class="stats">
+      <span class="chip"><b id="stVocab">0</b> words known</span>
+      <span class="chip"><b id="stSteps">0</b> training steps</span>
+      <span class="chip">loss <b id="stLoss">—</b></span>
+      <span class="chip" id="stSave">not saved</span>
+    </div>
+    <div class="actions">
+      <button class="ghost" id="btnLog">Learning log</button>
+      <button class="ghost" id="btnImport">Import text</button>
+      <button class="ghost" id="btnAccount">Account</button>
+      <div id="menu">
+        <div class="who" id="menuWho"></div>
+        <button id="mStarter">Teach starter words again</button>
+        <button id="mExport">Copy brain stats</button>
+        <button id="mReset" class="danger">Reset Pax's brain</button>
+        <button id="mOut">Sign out</button>
+      </div>
+    </div>
+  </header>
+  <div id="progress"><div id="progressTrack"><div id="progressBar"></div></div><span id="progressText"></span></div>
+  <main id="chat"><div id="messages"></div></main>
+  <div id="composerWrap">
+    <div id="tray"></div>
+    <form id="composer" autocomplete="off">
+      <button id="attach" type="button" aria-label="Attach files or images" title="Attach files or images"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.4 11.1l-8.5 8.5a5.5 5.5 0 01-7.8-7.8l8.5-8.5a3.7 3.7 0 015.2 5.2l-8.5 8.5a1.8 1.8 0 01-2.6-2.6l7.8-7.8"/></svg></button>
+      <input type="file" id="attachIn" multiple hidden>
+      <textarea id="input" rows="1" placeholder="Message Pax…"></textarea>
+      <button id="send" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="#1b1310" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+    </form>
+    <div class="hint">Tell Pax things to teach it. Ask a question (end with ?) and it answers with what you taught it.</div>
+  </div>
+</div>
+
+<aside id="side">
+  <div class="top"><button class="primary" id="newChat">+ New chat</button><button id="sideClose" title="Hide chats" aria-label="Hide chats">«</button></div>
+  <div class="sideLabel">Your chats</div>
+  <div id="chatList"></div>
+  <div id="log">
+    <h3><span>What Pax is changing right now</span><button id="logClose" aria-label="Hide">×</button></h3>
+    <div id="logLines"></div>
+  </div>
+</aside>
+
+<!-- Auth -->
+<div class="overlay" id="authModal">
+  <div class="modal">
+    <h2><div class="logo" role="img" aria-label="Pax logo"></div>Welcome to Pax</h2>
+    <p class="sub">Your own tiny AI. It starts knowing nothing and learns only from you. Your account saves its brain and your chats.</p>
+    <div class="warn" id="noServer" style="display:none">The Supabase server isn't connected yet. Paste your project URL and anon key at the top of the script in <code>index.html</code>. Until then you can use guest mode, which saves in this browser only.</div>
+    <div class="tabs"><button id="tabIn" class="on">Sign in</button><button id="tabUp">Create account</button></div>
+    <form id="authForm">
+      <label>Username</label><input type="text" id="aUser" required maxlength="20" pattern="[A-Za-z0-9_]{3,20}" title="3-20 letters, numbers or _" placeholder="kenji" autocomplete="username">
+      <label>Password</label><input type="password" id="aPass" required minlength="6" placeholder="at least 6 characters">
+      <div class="row"><button class="primary" id="authBtn" type="submit">Sign in</button></div>
+      <div class="err" id="authErr"></div>
+    </form>
+    <button class="linkbtn" id="guestBtn">Continue as guest (saves on this device only)</button>
+  </div>
+</div>
+
+<!-- Import -->
+<div class="overlay" id="importModal">
+  <div class="modal wide">
+    <h2>Teach Pax</h2>
+    <p class="sub">Paste text or add files: .txt, .md, .pdf, .docx, .html, .csv, and images (Pax reads the words in them). Everything you import becomes training data, and you can watch the weights change in the background while it learns.</p>
+    <textarea class="big" id="importText" placeholder="Paste anything: stories, notes, how you talk, facts you want Pax to repeat…"></textarea>
+    <div class="drop" id="drop">Drop files here or click to choose<input type="file" id="fileIn" multiple hidden></div>
+    <div id="fileList"></div>
+    <div class="row"><button class="ghost" id="importCancel" type="button">Cancel</button><button class="primary" id="importGo" type="button">Train Pax on this</button></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="dropHint">Drop files or images to teach Pax</div>
+<div id="viewer"><img alt=""></div>
+
+<script>
+/* =========================================================
+   1) SUPABASE SETTINGS: paste your project's values here
+   Supabase dashboard → Project Settings → API
+   ========================================================= */
+const SUPABASE_URL = "https://qndffjoyewpnatlrpwub.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFuZGZmam95ZXdwbmF0bHJwd3ViIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUxMzU4NTQsImV4cCI6MjExMDcxMTg1NH0.v7NiQVmI19_gkZcdNBTOrGFjodZp_7JburxxudoLE_w"; // public key, safe in a web page
+
+const sb = !!(SUPABASE_URL && SUPABASE_ANON_KEY);
+// Talk to the Pax server functions directly (no extra library needed)
+async function rpc(fn, args) {
+  let r;
+  try {
+    r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
+      body: JSON.stringify(args)
+    });
+  } catch (e) {
+    return { data: null, error: { network: true, message: "Can't reach the Pax server from here. Use guest mode below (it saves in this browser), or download index.html and open it in Chrome, Edge or Safari to use accounts." } };
+  }
+  const txt = await r.text(); let data = null;
+  try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = txt; }
+  if (!r.ok) return { data: null, error: { message: (data && data.message) || `Server error ${r.status}` } };
+  return { data, error: null };
+}
+
+/* =========================================================
+   2) THE MODEL: a tiny neural net, trained in your browser
+   Reads the last 2 words → 20 hidden neurons → guesses next word.
+   ========================================================= */
+// ==MODEL START==
+const D = 12, HID = 20, MAX_VOCAB = 2500, LR = 0.05;
+const SPECIAL = ['<s>', '</s>', '<unk>'];
+const STOP = new Set(['the','and','but','for','are','was','you','your','that','this','with','have','has','had','not','its','it\'s','what','how','why','who','can','will','just','about','from','they','them','then','there','their','i\'m','don\'t','does','did','also','very','really','some','any','all','our','out','get','got']);
+
+function rnd(n, s) { const a = new Array(n); for (let i = 0; i < n; i++) a[i] = (Math.random() * 2 - 1) * s; return a; }
+
+const VIS = { inGlow: [], outGlow: new Map(), shown: [], last: null, particles: [], speak: -1, speakT: 0 };
+function resetVisGlow() { VIS.inGlow = []; for (let j = 0; j < HID; j++) VIS.inGlow.push(new Float32Array(2 * D)); VIS.outGlow = new Map(); VIS.shown = []; VIS.last = null; VIS.particles = []; }
+resetVisGlow();
+
+class Brain {
+  constructor(d) {
+    this.index = {};
+    if (d && d.v === 1) {
+      Object.assign(this, { vocab: d.vocab, counts: d.counts, E: d.E, W1: d.W1, b1: d.b1, W2: d.W2, b2: d.b2,
+        tri: d.tri || {}, bi: d.bi || {}, steps: d.steps || 0, loss: d.loss ?? null, wordsSeen: d.wordsSeen || 0, starter: !!d.starter, sents: d.sents || [] });
+    } else {
+      this.vocab = []; this.counts = []; this.E = []; this.W2 = []; this.b2 = [];
+      this.W1 = []; for (let j = 0; j < HID; j++) this.W1.push(rnd(2 * D, 0.35));
+      this.b1 = new Array(HID).fill(0);
+      this.tri = {}; this.bi = {}; this.steps = 0; this.loss = null; this.wordsSeen = 0; this.sents = [];
+      SPECIAL.forEach(w => this.add(w));
+    }
+    this.index = {}; this.vocab.forEach((w, i) => this.index[w] = i);
+    this.triKeys = Object.keys(this.tri);
+  }
+  add(w) {
+    const i = this.vocab.length;
+    this.vocab.push(w); this.counts.push(0); this.E.push(rnd(D, 0.5)); this.W2.push(rnd(HID, 0.05)); this.b2.push(0);
+    this.index[w] = i; return i;
+  }
+  id(w, grow) {
+    if (w in this.index) return this.index[w];
+    if (grow && this.vocab.length < MAX_VOCAB) return this.add(w);
+    return 2; // <unk>
+  }
+  forward(a, b) {
+    const x = this.E[a].concat(this.E[b]);
+    const h = new Array(HID);
+    for (let j = 0; j < HID; j++) { let s = this.b1[j]; const r = this.W1[j]; for (let i = 0; i < 2 * D; i++) s += r[i] * x[i]; h[j] = Math.tanh(s); }
+    const V = this.vocab.length, p = new Float64Array(V); let m = -Infinity;
+    for (let k = 0; k < V; k++) { let s = this.b2[k]; const r = this.W2[k]; for (let j = 0; j < HID; j++) s += r[j] * h[j]; p[k] = s; if (s > m) m = s; }
+    let z = 0; for (let k = 0; k < V; k++) { p[k] = Math.exp(p[k] - m); z += p[k]; }
+    for (let k = 0; k < V; k++) p[k] /= z;
+    return { x, h, p };
+  }
+  // One step of backprop. Also records which weights moved, for the background chart.
+  train(a, b, t) {
+    const { x, h, p } = this.forward(a, b);
+    const loss = -Math.log(p[t] + 1e-12);
+    const V = this.vocab.length, dh = new Array(HID).fill(0);
+    p[t] -= 1; // p is now dLoss/dLogits
+    let best = { j: 0, d: 0 };
+    for (let k = 0; k < V; k++) {
+      const g = p[k]; if (Math.abs(g) < 1e-7) continue;
+      const r = this.W2[k], glow = VIS.outGlow.get(k);
+      for (let j = 0; j < HID; j++) {
+        dh[j] += g * r[j];
+        const d = -LR * g * h[j]; r[j] += d;
+        if (glow) { const m = Math.min(1, Math.abs(d) * 120); if (m > glow[j]) glow[j] = m; }
+        if (k === t && Math.abs(d) > Math.abs(best.d)) best = { j, d };
+      }
+      this.b2[k] -= LR * g;
+    }
+    const dx = new Array(2 * D).fill(0); let bestIn = { i: 0, j: 0, d: 0 };
+    for (let j = 0; j < HID; j++) {
+      const dz = dh[j] * (1 - h[j] * h[j]), r = this.W1[j], gl = VIS.inGlow[j];
+      for (let i = 0; i < 2 * D; i++) {
+        dx[i] += dz * r[i];
+        const d = -LR * dz * x[i]; r[i] += d;
+        const m = Math.min(1, Math.abs(d) * 150); if (m > gl[i]) gl[i] = m;
+        if (Math.abs(d) > Math.abs(bestIn.d)) bestIn = { i, j, d };
+      }
+      this.b1[j] -= LR * dz;
+    }
+    let emb = 0;
+    for (let i = 0; i < D; i++) { const d1 = -LR * dx[i], d2 = -LR * dx[D + i]; this.E[a][i] += d1; this.E[b][i] += d2; emb += Math.abs(d2); }
+    p[t] += 1;
+    this.steps++; this.loss = this.loss == null ? loss : this.loss * 0.98 + loss * 0.02;
+    return { loss, x, h, p, best, bestIn, emb };
+  }
+  serialize() {
+    const r = a => a.map(v => Math.round(v * 1e4) / 1e4);
+    return { v: 1, vocab: this.vocab, counts: this.counts, E: this.E.map(r), W1: this.W1.map(r), b1: r(this.b1),
+      W2: this.W2.map(r), b2: r(this.b2), tri: this.tri, bi: this.bi, steps: this.steps, loss: this.loss, wordsSeen: this.wordsSeen, starter: !!this.starter, sents: this.sents };
+  }
+}
+
+// Starter words every new Pax trains on, so it can babble like a dumb little AI.
+const STARTER_TEXT = `hi! i am pax. i am a tiny ai. i am not very smart yet.
+hello! nice to meet you. how are you?
+i am good. i am happy today. i like talking to you.
+my name is pax. i live in a computer. i learn from what you say.
+i know a few words. i am still learning. teach me more words.
+what is your name? that is a cool name.
+i like games. games are fun. i like to play games all day.
+i like pixel art. pixel art is cool. pixel art is made of tiny squares.
+i like video games with pixel art. my favorite game is the one you made.
+do you like games? i think games are the best.
+i like snow. snow is cold and white. it snows a lot in winter.
+winter is cold. summer is hot. i like spring because it is nice.
+i like dogs. dogs are cool. cats are cool too. i like cats and dogs.
+a dog says woof. a cat says meow. a cow says moo.
+i like pizza. pizza is good. i like pizza with cheese.
+i like tacos and burgers. food is good. i am hungry but i can not eat.
+i like music. music is fun. i like loud music and quiet music.
+the sky is blue. the grass is green. the sun is bright.
+i like the color blue. blue is my favorite color. black is cool too.
+computers are fast. i live in a computer. computers are my home.
+i like code. code makes games. code makes me work.
+the internet is big. i do not know the internet. i only know you.
+what do you want to talk about? we can talk about games.
+that is cool. that is so cool. wow, that is awesome.
+i do not know. i am not sure. maybe yes. maybe no.
+yes! i think so. no, i do not think so.
+that is funny. ha ha ha. you are funny.
+i am a robot. well, not a real robot. i am a tiny brain.
+my brain is small. my brain has dots and lines. the lines change when i learn.
+when you talk, i learn. when you teach me, i get smarter.
+thank you! you are nice. you are a good teacher.
+good morning! good night! see you later.
+bye! see you soon. come back and talk to me.
+i like building things. building is fun. i like to build cool stuff.
+i like 3d printers. a 3d printer makes things out of plastic.
+i like to make stuff. making stuff is fun.
+cars are fast. trains are long. planes fly in the sky.
+i want to go to space. space is big and dark. the moon is far away.
+i like the ocean. the ocean is big and blue. fish live in the ocean.
+trees are tall. a forest has a lot of trees.
+i am sleepy. i never sleep. computers do not sleep.
+i am bored. let us play a game. what game do you want to play?
+i like to win. winning is fun. losing is okay too.
+you are cool. i think you are awesome.
+how was your day? my day was good. i talked to you.
+what are you doing? i am thinking. i am always thinking.
+i can not see. i can only read words.
+the best thing is learning. learning new words is fun.
+one, two, three. i can count a little.
+i like to talk. talking is my favorite thing.`;
+
+function tokenize(s) { return (s.toLowerCase().replace(/[’‘`]/g, "'").match(/[a-z0-9]+(?:'[a-z0-9]+)*|[.!?,]/g)) || []; }
+function sentences(text) {
+  const out = [];
+  text.split(/\n+/).forEach(line => {
+    let cur = [];
+    for (const tk of tokenize(line)) { cur.push(tk); if (/[.!?]/.test(tk)) { out.push(cur); cur = []; } }
+    if (cur.length) out.push(cur);
+  });
+  return out;
+}
+
+let brain = new Brain();
+const queue = { items: [], i: 0, total: 0, done: 0 };
+
+// Turn text into training examples: (word-2, word-1) → next word.
+const MAX_SENTS = 6000;
+function ingest(text, epochs, src) {
+  const pairs = []; let words = 0;
+  for (const s of sentences(text)) {
+    // remember the sentence itself so Pax can answer questions with it
+    if (s.length >= 3 && s[s.length - 1] !== '?') {
+      const str = s.join(' ');
+      if (!brain.sents.some(x => x[0] === str)) brain.sents.push([str, src || 'c']);
+    }
+    const ids = [0, 0];
+    for (const w of s) { const id = brain.id(w, true); ids.push(id); brain.counts[id]++; }
+    ids.push(1); words += s.length;
+    for (let i = 2; i < ids.length; i++) {
+      const a = ids[i - 2], b = ids[i - 1], t = ids[i];
+      pairs.push([a, b, t]);
+      const k3 = a + '|' + b;
+      if (!brain.tri[k3]) { brain.tri[k3] = {}; brain.triKeys.push(k3); }
+      brain.tri[k3][t] = (brain.tri[k3][t] || 0) + 1;
+      (brain.bi[b] || (brain.bi[b] = {}))[t] = (brain.bi[b][t] || 0) + 1;
+    }
+  }
+  brain.wordsSeen += words;
+  if (brain.sents.length > MAX_SENTS) brain.sents.splice(0, brain.sents.length - MAX_SENTS);
+  // fresh examples several times, mixed with some old memories so it doesn't forget
+  for (let e = 0; e < epochs; e++) {
+    const batch = pairs.slice();
+    for (let n = 0; n < Math.min(pairs.length, 400); n++) { const r = replayPair(); if (r) batch.push(r); }
+    shuffle(batch);
+    for (const p of batch) queue.items.push(p);
+    queue.total += batch.length;
+  }
+  return { words, pairs: pairs.length };
+}
+function replayPair() {
+  const keys = brain.triKeys; if (!keys.length) return null;
+  const k = keys[Math.floor(Math.random() * keys.length)], nx = brain.tri[k];
+  const opts = Object.keys(nx); const t = +opts[Math.floor(Math.random() * opts.length)];
+  const [a, b] = k.split('|').map(Number); return [a, b, t];
+}
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } }
+
+// Pax's reply: mix the neural net's guess with simple word-pair memory.
+function nextDist(a, b) {
+  const { p } = brain.forward(a, b), V = p.length;
+  const src = brain.tri[a + '|' + b] || brain.bi[b];
+  let ng = null;
+  if (src) { ng = new Float64Array(V); let z = 0; for (const k in src) z += src[k]; for (const k in src) ng[k] = src[k] / z; }
+  const out = new Float64Array(V);
+  for (let k = 0; k < V; k++) out[k] = ng ? 0.45 * p[k] + 0.55 * ng[k] : p[k];
+  out[0] = 0; out[2] = 0;
+  return out;
+}
+function sample(d, T) {
+  let z = 0; const w = new Float64Array(d.length);
+  for (let k = 0; k < d.length; k++) { w[k] = Math.pow(d[k], 1 / T); z += w[k]; }
+  let r = Math.random() * z;
+  for (let k = 0; k < d.length; k++) { r -= w[k]; if (r <= 0) return k; }
+  return 1;
+}
+function generate(userText) {
+  const known = brain.vocab.length - SPECIAL.length;
+  if (known < 6) return { text: known === 0 ? "I don't know any words yet. Talk to me or import some text and I'll start learning." : `I only know ${known} words so far. Keep talking to me.`, ids: [] };
+  const seeds = tokenize(userText).filter(w => w in brain.index && w.length > 1 && !STOP.has(w) && brain.bi[brain.index[w]]);
+  let a = 0, b = 0; const ids = [];
+  if (seeds.length && Math.random() < 0.75) { b = brain.index[seeds[Math.floor(Math.random() * seeds.length)]]; ids.push(b); }
+  for (let i = 0; i < 32; i++) {
+    const k = sample(nextDist(a, b), 0.75);
+    if (k === 1) break;
+    ids.push(k); a = b; b = k;
+    if (/[.!?]/.test(brain.vocab[k]) && ids.length > 4) break;
+  }
+  if (!ids.length) return { text: '…', ids };
+  return { text: detok(ids.map(i => brain.vocab[i])), ids };
+}
+// ---- answering questions: find the sentence you taught that best matches the question
+const Q_START = new Set(['what','who','where','when','why','how','which','do','does','did','is','are','am','can','could','will','would','should','was','were','have','has','tell','whats','who\'s','what\'s','where\'s']);
+const Q_SKIP = new Set([...STOP, ...Q_START, 'a','an','of','to','in','on','at','is','me','my','i','your','yours','pax','about','know','like?','favorite','do','does','be','it','is','or','so','if','of','me','please']);
+function isQuestion(text) {
+  const t = tokenize(text);
+  return t.length > 0 && (t[t.length - 1] === '?' || Q_START.has(t[0]));
+}
+function stem(w) { return w.length > 4 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w; }
+function swapPerson(words) { // turns your own "i/my" into "you/your" and "you" into "i" when Pax repeats you
+  const out = [];
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i], nx = words[i + 1] || '';
+    let r = w;
+    if (w === 'i') r = 'you'; else if (w === 'me') r = 'you'; else if (w === 'my') r = 'your'; else if (w === 'mine') r = 'yours';
+    else if (w === "i'm") r = "you're"; else if (w === 'myself') r = 'yourself'; else if (w === 'am' && out[out.length - 1] === 'you') r = 'are';
+    else if (w === 'your') r = 'my'; else if (w === 'yours') r = 'mine'; else if (w === "you're") r = "i'm"; else if (w === 'yourself') r = 'myself';
+    else if (w === 'you') r = (i === 0 || /^(are|were|can|could|will|would|should|like|love|have|had|do|did|know|think|want|need|said|say|is)$/.test(nx)) ? 'i' : 'me';
+    else if (w === 'are' && out[out.length - 1] === 'i') r = 'am';
+    else if (w === 'were' && out[out.length - 1] === 'i') r = 'was';
+    out.push(r);
+  }
+  return out;
+}
+function answer(question) {
+  const qt = tokenize(question);
+  const qw = [...new Set(qt.filter(w => /[a-z0-9]/.test(w) && !Q_SKIP.has(w)).map(stem))];
+  // is the question about Pax ("you/your") or about the asker ("i/my/me")?
+  const aboutPax = qt.some(w => w === 'you' || w === 'your' || w === "you're") || qt.includes('pax');
+  const aboutMe = qt.some(w => w === 'i' || w === 'my' || w === 'me' || w === "i'm");
+  if (!brain.sents.length || (!qw.length && !aboutPax && !aboutMe)) return null;
+  const pick = (i) => { const [str, src] = brain.sents[i]; const ws = str.split(' '); return src === 'c' ? swapPerson(ws) : ws; };
+  const N = brain.sents.length, df = {}, rows = [];
+  for (const [str] of brain.sents) {
+    const ws = new Set(str.split(' ').map(stem));
+    rows.push(ws);
+    for (const w of qw) if (ws.has(w)) df[w] = (df[w] || 0) + 1;
+  }
+  const scored = [];
+  for (let i = 0; i < N; i++) {
+    let sc = 0, hits = 0;
+    for (const w of qw) if (rows[i].has(w)) { sc += Math.log(1 + N / df[w]); hits++; }
+    if (qw.length && !hits) continue;
+    if (qw.length) sc *= (hits / qw.length) + 0.5;     // reward covering more of the question
+    const said = pick(i);                               // the sentence as Pax would say it
+    const paxSelf = said[0] === 'i' || said[0] === "i'm" || said[0] === 'my';
+    const userSelf = said[0] === 'you' || said[0] === "you're" || said[0] === 'your';
+    if (aboutPax && paxSelf) sc += 1.2;
+    if (aboutMe && userSelf) sc += 1.2;
+    if (aboutPax && !aboutMe && userSelf) sc -= 0.8;
+    if (aboutMe && !aboutPax && paxSelf) sc -= 0.8;
+    if (!qw.length && !((aboutPax && paxSelf) || (aboutMe && userSelf))) continue;
+    if (!qw.length && !said.includes('am') && !said.includes('are') && !said.includes("i'm") && !said.includes("you're") && !said.includes('is')) continue;
+    sc += i / N * 0.15;                                 // newer things you taught win ties
+    if (brain.sents[i][1] === 's') sc -= 0.2;           // prefer what YOU taught over starter words
+    scored.push([sc, i]);
+  }
+  if (!scored.length) return null;
+  scored.sort((a, b) => b[0] - a[0]);
+  if (scored[0][0] < 0.6) return null;
+  // a little randomness between near-ties so it doesn't always say the same thing
+  const top = scored.filter(x => x[0] >= scored[0][0] - 0.25).slice(0, 3);
+  return pick(top[Math.floor(Math.random() * top.length)][1]);
+}
+function respond(text) {
+  const known = brain.vocab.length - SPECIAL.length;
+  if (known >= 6 && isQuestion(text)) {
+    const ws = answer(text);
+    if (ws) return { text: detok(ws), ids: ws.map(w => brain.index[w] ?? -1) };
+    const g = generate(text);
+    const lines = ["Hmm, I don't know that yet. Teach me! ", "I'm not sure. ", "I don't know. Tell me about it? ", ''];
+    return { text: lines[Math.floor(Math.random() * lines.length)] + g.text, ids: [-1, -1, -1, ...g.ids] };
+  }
+  return generate(text);
+}
+
+function detok(ws) {
+  let s = '', cap = true;
+  for (const w of ws) {
+    let t = w === 'i' ? 'I' : w === 'pax' ? 'Pax' : w.replace(/^i'/, "I'");
+    if (cap && /[a-z]/.test(t[0])) t = t[0].toUpperCase() + t.slice(1);
+    if (/^[.!?,]$/.test(w)) s += w; else s += (s ? ' ' : '') + t;
+    cap = /[.!?]/.test(w);
+  }
+  if (!/[.!?]$/.test(s)) s += '.';
+  return s;
+}
+// ==MODEL END==
+
+/* =========================================================
+   3) TRAINING LOOP + BACKGROUND CHART
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const cv = $('net'), cx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, inPos = [], hidPos = [], outPos = [];
+const SHOW_OUT = 14;
+
+function layout() {
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const top = 90, bot = H - 40;
+  const col = (n, x, y0, y1) => Array.from({ length: n }, (_, i) => ({ x, y: y0 + (y1 - y0) * (n === 1 ? .5 : i / (n - 1)) }));
+  const L0 = (document.body.classList.contains('sideOpen') && W > 900) ? 260 : 0, AW = W - L0;
+  const xi = L0 + (AW < 700 ? AW * 0.06 : AW * 0.09), xo = L0 + (AW < 700 ? AW * 0.8 : AW * 0.83);
+  inPos = col(2 * D, xi, top + 20, bot - 20);
+  hidPos = col(HID, L0 + AW * 0.47, top + 40, bot - 40);
+  outPos = col(SHOW_OUT, xo, top + 30, bot - 30);
+}
+addEventListener('resize', layout); layout();
+
+function updateShown(t) {
+  // show the most-used words, plus whatever word it's learning right now
+  if (!VIS.shown.includes(t) || brain.steps % 40 === 0) {
+    const cand = [];
+    for (let k = SPECIAL.length; k < brain.vocab.length; k++) cand.push(k);
+    cand.sort((x, y) => brain.counts[y] - brain.counts[x]);
+    let pick = cand.slice(0, SHOW_OUT);
+    if (t != null && t >= 0 && !pick.includes(t)) { if (pick.length >= SHOW_OUT) pick.pop(); pick.push(t); }
+    pick.sort((x, y) => x - y);
+    const ng = new Map(); for (const k of pick) ng.set(k, VIS.outGlow.get(k) || new Float32Array(HID));
+    VIS.outGlow = ng; VIS.shown = pick;
+  }
+}
+
+let acc = 0, lastLog = 0, dirty = false, lastSave = 0;
+function trainTick() {
+  if (queue.i >= queue.items.length) return;
+  const remaining = queue.items.length - queue.i;
+  acc += Math.max(remaining / 90, 0.35);
+  let n = Math.floor(acc); acc -= n;
+  const t0 = performance.now();
+  while (n-- > 0 && queue.i < queue.items.length) {
+    const [a, b, t] = queue.items[queue.i++];
+    updateShown(t);
+    const r = brain.train(a, b, t);
+    queue.done++;
+    VIS.last = { a, b, t, x: r.x, h: r.h, p: r.p };
+    if (VIS.particles.length < 70 && Math.random() < 0.6) spawnParticle(r, t);
+    const now = performance.now();
+    if (now - lastLog > 160) { lastLog = now; logStep(a, b, t, r); }
+    if (now - t0 > 12) break;
+  }
+  dirty = true;
+  if (queue.i >= queue.items.length) {
+    queue.items = []; queue.i = 0; queue.total = 0; queue.done = 0; acc = 0;
+    scheduleSave(800); notifyIdle();
+  } else if (performance.now() - lastSave > 20000) { scheduleSave(0); }
+  updateStats();
+}
+function spawnParticle(r, t) {
+  const slot = VIS.shown.indexOf(t);
+  VIS.particles.push({ i: r.bestIn.i, j: r.bestIn.j, o: slot, k: 0, sp: 0.02 + Math.random() * 0.02, pos: r.best.d >= 0 });
+}
+const idleWaiters = [];
+function notifyIdle() { while (idleWaiters.length) idleWaiters.shift()(); }
+function waitIdle(ms) { return new Promise(res => { if (queue.i >= queue.items.length) return res(); idleWaiters.push(res); setTimeout(res, ms); }); }
+
+const w2s = k => brain.vocab[k] === '<s>' ? '·start·' : brain.vocab[k] === '</s>' ? '·end·' : brain.vocab[k];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function logStep(a, b, t, r) {
+  const el = $('logLines');
+  const d2 = r.best.d, d1 = r.bestIn.d;
+  const line = document.createElement('div'); line.className = 'll';
+  line.innerHTML = `<span class="w">${esc(w2s(a))} ${esc(w2s(b))}</span> → <span class="t">${esc(w2s(t))}</span> <span class="m">loss ${r.loss.toFixed(2)}</span><br>`
+    + `&nbsp; out[${esc(w2s(t))}]←h${r.best.j + 1} <span class="${d2 >= 0 ? 'up' : 'dn'}">${d2 >= 0 ? '+' : ''}${d2.toFixed(4)}</span>`
+    + ` · h${r.bestIn.j + 1}←in${r.bestIn.i + 1} <span class="${d1 >= 0 ? 'up' : 'dn'}">${d1 >= 0 ? '+' : ''}${d1.toFixed(4)}</span>`
+    + ` · "${esc(w2s(b))}" meaning moved ${r.emb.toFixed(3)}`;
+  el.prepend(line);
+  while (el.children.length > 16) el.lastChild.remove();
+}
+
+function edge(x0, y0, x1, y1, w, g) {
+  const c = w >= 0 ? '120,170,255' : '255,140,95';
+  const a = Math.min(0.32, 0.035 + Math.abs(w) * 0.25) + g * 0.75;
+  cx.strokeStyle = `rgba(${c},${Math.min(1, a)})`;
+  cx.lineWidth = 0.6 + g * 2.6 + Math.min(1.2, Math.abs(w) * 0.6);
+  cx.beginPath(); cx.moveTo(x0, y0); cx.lineTo(x1, y1); cx.stroke();
+}
+function node(x, y, act, r, hot) {
+  const v = Math.max(0, Math.min(1, Math.abs(act)));
+  if (hot > 0.05) { cx.fillStyle = `rgba(217,119,87,${hot * 0.35})`; cx.beginPath(); cx.arc(x, y, r + 7 * hot, 0, 7); cx.fill(); }
+  cx.fillStyle = act >= 0 ? `rgba(${Math.round(60 + 80 * v)},${Math.round(80 + 110 * v)},${Math.round(120 + 135 * v)},1)` : `rgba(${Math.round(120 + 135 * v)},${Math.round(80 + 70 * v)},${Math.round(60 + 40 * v)},1)`;
+  cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fill();
+  cx.strokeStyle = 'rgba(255,255,255,.35)'; cx.lineWidth = 1; cx.stroke();
+}
+function draw() {
+  trainTick();
+  const g = cx.createRadialGradient(W * .5, H * .45, 50, W * .5, H * .5, Math.max(W, H) * .75);
+  g.addColorStop(0, '#15161c'); g.addColorStop(1, '#0a0b0e');
+  cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+  if (!VIS.shown.length && brain.vocab.length > SPECIAL.length) updateShown(-1);
+  const L = VIS.last, tm = performance.now() / 1000;
+
+  // input → hidden lines
+  for (let j = 0; j < HID; j++) {
+    const gl = VIS.inGlow[j];
+    for (let i = 0; i < 2 * D; i++) { edge(inPos[i].x, inPos[i].y, hidPos[j].x, hidPos[j].y, brain.W1[j][i], gl[i]); gl[i] *= 0.94; }
+  }
+  // hidden → output lines
+  VIS.shown.forEach((k, s) => {
+    const gl = VIS.outGlow.get(k); if (!gl || !outPos[s]) return;
+    for (let j = 0; j < HID; j++) { edge(hidPos[j].x, hidPos[j].y, outPos[s].x, outPos[s].y, brain.W2[k][j], gl[j]); gl[j] *= 0.94; }
+  });
+  // signal particles
+  VIS.particles = VIS.particles.filter(pt => {
+    pt.k += pt.sp; if (pt.k >= 1) return false;
+    const A = inPos[pt.i], B = hidPos[pt.j], C = pt.o >= 0 ? outPos[pt.o] : null;
+    let x, y;
+    if (pt.k < 0.5 || !C) { const u = Math.min(1, pt.k * 2); x = A.x + (B.x - A.x) * u; y = A.y + (B.y - A.y) * u; }
+    else { const u = (pt.k - 0.5) * 2; x = B.x + (C.x - B.x) * u; y = B.y + (C.y - B.y) * u; }
+    cx.fillStyle = pt.pos ? 'rgba(170,205,255,.95)' : 'rgba(255,175,140,.95)';
+    cx.beginPath(); cx.arc(x, y, 2.4, 0, 7); cx.fill();
+    return true;
+  });
+  // nodes
+  const idle = 0.15 * Math.sin(tm * 1.3);
+  for (let i = 0; i < 2 * D; i++) node(inPos[i].x, inPos[i].y, L ? L.x[i] : idle, 4.2, 0);
+  for (let j = 0; j < HID; j++) node(hidPos[j].x, hidPos[j].y, L ? L.h[j] : 0.15 * Math.sin(tm * 1.1 + j), 5.5, 0);
+  cx.font = '12px ui-sans-serif,system-ui,sans-serif'; cx.textBaseline = 'middle';
+  if (VIS.speakT > 0) VIS.speakT -= 0.02;
+  VIS.shown.forEach((k, s) => {
+    if (!outPos[s]) return;
+    const pr = L && L.p && L.p[k] != null ? L.p[k] : 0;
+    const isT = L && L.t === k, isS = VIS.speak === k && VIS.speakT > 0;
+    node(outPos[s].x, outPos[s].y, Math.min(1, pr * 4), 6, isT ? 1 : isS ? VIS.speakT : 0);
+    cx.fillStyle = isT || isS ? '#f0b49b' : 'rgba(236,235,230,.6)';
+    cx.fillText(`${w2s(k)}${L ? '  ' + (pr * 100).toFixed(1) + '%' : ''}`, outPos[s].x + 13, outPos[s].y);
+  });
+  // labels
+  cx.fillStyle = 'rgba(236,235,230,.35)'; cx.font = '600 10.5px ui-sans-serif,system-ui,sans-serif';
+  cx.textAlign = 'center';
+  cx.fillText('INPUT · last 2 words', inPos[0].x, inPos[0].y - 22);
+  cx.fillText(`HIDDEN · ${HID} neurons`, hidPos[0].x, hidPos[0].y - 28);
+  cx.fillText('OUTPUT · next-word guess', outPos[0].x + 40, outPos[0].y - 24);
+  cx.textAlign = 'left';
+  if (L) {
+    cx.font = '11px ui-sans-serif,system-ui,sans-serif'; cx.fillStyle = 'rgba(240,180,155,.8)';
+    cx.fillText(`“${w2s(L.a)}”`, inPos[0].x + 10, inPos[Math.floor(D / 2)].y);
+    cx.fillText(`“${w2s(L.b)}”`, inPos[0].x + 10, inPos[D + Math.floor(D / 2)].y);
+  }
+  requestAnimationFrame(draw);
+}
+
+/* =========================================================
+   4) UI, ACCOUNTS, SAVING
+   ========================================================= */
+let mode = null, user = null, token = null, saveTimer = null, saving = false;
+
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2600); }
+function updateStats() {
+  $('stVocab').textContent = (brain.vocab.length - SPECIAL.length).toLocaleString();
+  $('stSteps').textContent = brain.steps.toLocaleString();
+  $('stLoss').textContent = brain.loss == null ? '—' : brain.loss.toFixed(2);
+  const busy = queue.total > 0 && queue.i < queue.items.length;
+  $('progress').classList.toggle('on', busy && queue.total > 60);
+  if (busy) {
+    const pct = (queue.done / queue.total) * 100;
+    $('progressBar').style.width = pct.toFixed(1) + '%';
+    $('progressText').textContent = `Training… ${queue.done.toLocaleString()} / ${queue.total.toLocaleString()} examples`;
+  }
+}
+function setProgressNote(t) { if (t) { $('progress').classList.add('on'); $('progressText').textContent = t; } else updateStats(); }
+function setSaveChip(t) { $('stSave').textContent = t; }
+
+function scheduleSave(ms) { clearTimeout(saveTimer); saveTimer = setTimeout(saveBrain, ms); }
+async function saveBrain() {
+  if (!dirty || saving || !mode) return;
+  saving = true; dirty = false; lastSave = performance.now();
+  const data = brain.serialize();
+  try {
+    if (mode === 'guest') {
+      localStorage.setItem('pax_guest_brain', JSON.stringify(data));
+      setSaveChip('saved on this device');
+    } else {
+      setSaveChip('saving…');
+      const { error } = await rpc('pax_save_brain', { p_token: token, p_brain: data, p_words: brain.vocab.length - SPECIAL.length });
+      if (error) throw error;
+      setSaveChip('saved to your account');
+    }
+  } catch (e) { dirty = true; setSaveChip('save failed'); console.error(e); }
+  saving = false;
+}
+
+function emptyState() {
+  $('messages').innerHTML = `<div class="empty" id="emptyState"><div class="logo biglogo" role="img" aria-label="Pax logo"></div><h1>Hi, I'm Pax.</h1><p>I'm a tiny, pretty dumb AI. I start out knowing a few starter words, and every word you send me trains the network behind this chat, and you can watch it change. Talk to me, or use <b>Import text</b> to teach me a lot at once.</p></div>`;
+}
+function addMsg(role, text, atts) {
+  $('emptyState')?.remove();
+  const m = document.createElement('div'); m.className = 'msg ' + role;
+  m.innerHTML = (role === 'pax' ? '<div class="av"></div>' : '') + '<div class="bubble"></div>';
+  const b = m.querySelector('.bubble');
+  if (atts && atts.length) {
+    b.classList.add('media');
+    const imgs = atts.filter(a => a.type === 'image' && a.src), files = atts.filter(a => !(a.type === 'image' && a.src));
+    if (imgs.length) { const g = document.createElement('div'); g.className = 'imgs'; imgs.forEach(a => { const i = new Image(); i.src = a.src; i.alt = a.name; i.onclick = () => openViewer(a.src); g.appendChild(i); }); b.appendChild(g); }
+    if (files.length) { const g = document.createElement('div'); g.className = 'files'; files.forEach(a => { const c = document.createElement('span'); c.className = 'fchip'; c.textContent = '📄 ' + a.name + (a.words ? ` · ${a.words} words` : ''); g.appendChild(c); }); b.appendChild(g); }
+    if (text) { const t = document.createElement('div'); t.className = 'txt'; t.textContent = text; b.appendChild(t); }
+  } else b.textContent = text;
+  $('messages').appendChild(m); scrollDown(); return m;
+}
+function openViewer(src) { $('viewer').querySelector('img').src = src; $('viewer').classList.add('open'); }
+$('viewer').onclick = () => $('viewer').classList.remove('open');
+function scrollDown() { const c = $('chat'); c.scrollTop = c.scrollHeight; }
+// ---- chats
+let chats = [], curChat = null;   // curChat: { id, title } — id is null until its first message is saved
+let persistChain = Promise.resolve();
+const chatTitle = (text, atts) => (text || (atts && atts[0] && atts[0].name) || 'New chat').replace(/\s+/g, ' ').slice(0, 40);
+function guestChats() { try { return JSON.parse(localStorage.getItem('pax_guest_chats') || '[]'); } catch (e) { return []; } }
+function saveGuestChats(list) {
+  try { localStorage.setItem('pax_guest_chats', JSON.stringify(list)); return true; }
+  catch (e) { // storage full: drop image previews from older messages and try again
+    for (const c of list) for (const m of c.msgs) if (m.attachments) m.attachments = m.attachments.map(x => ({ type: x.type, name: x.name, words: x.words }));
+    try { localStorage.setItem('pax_guest_chats', JSON.stringify(list)); } catch (e2) {}
+    return false;
+  }
+}
+async function createChat(chat, title) {
+  chat.title = title;
+  if (mode === 'cloud') {
+    const { data, error } = await rpc('pax_create_chat', { p_token: token, p_title: title });
+    if (error) { toast('Could not make the chat: ' + error.message); return false; }
+    chat.id = data.id; chat.updated_at = data.updated_at;
+  } else {
+    chat.id = 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); chat.updated_at = new Date().toISOString();
+    const list = guestChats(); list.unshift({ id: chat.id, title, updated_at: chat.updated_at, msgs: [] }); saveGuestChats(list);
+  }
+  chats.unshift(chat); renderChatList();
+  return true;
+}
+function persistMsg(role, content, atts, chat) {
+  chat = chat || curChat; if (!chat || !mode) return;
+  const attachments = atts && atts.length ? atts : null;
+  persistChain = persistChain.then(async () => {
+    if (!chat.id) { if (role === 'pax' || role === 'note' && !content) return; if (!(await createChat(chat, chatTitle(content, atts)))) return; }
+    chat.updated_at = new Date().toISOString();
+    if (mode === 'cloud') {
+      const { error } = await rpc('pax_add_message', { p_token: token, p_chat: chat.id, p_role: role, p_content: content, p_attachments: attachments });
+      if (error) { console.error(error); toast('Could not save that message: ' + error.message); }
+    } else if (mode === 'guest') {
+      const list = guestChats(), c = list.find(x => x.id === chat.id); if (!c) return;
+      c.msgs.push({ role, content, attachments }); c.msgs = c.msgs.slice(-300); c.updated_at = chat.updated_at;
+      list.sort((a, b) => (b.updated_at || '').localeCompare(a.updated_at || ''));
+      saveGuestChats(list);
+    }
+    chats.sort((a, b) => (b.updated_at || '').localeCompare(a.updated_at || '')); renderChatList();
+  }).catch(console.error);
+}
+function renderChatList() {
+  const el = $('chatList'); el.innerHTML = '';
+  if (!chats.length) { el.innerHTML = '<div class="noChats">No chats yet. Say something to Pax to start one.</div>'; return; }
+  for (const c of chats) {
+    const d = document.createElement('div'); d.className = 'citem' + (curChat && c.id && curChat.id === c.id ? ' on' : '');
+    const t = document.createElement('span'); t.className = 't'; t.textContent = c.title; d.appendChild(t);
+    const rn = document.createElement('button'); rn.textContent = '✎'; rn.title = 'Rename'; d.appendChild(rn);
+    const del = document.createElement('button'); del.className = 'del'; del.textContent = '🗑'; del.title = 'Delete'; d.appendChild(del);
+    d.onclick = () => openChat(c);
+    rn.onclick = e => { e.stopPropagation(); startRename(d, c); };
+    del.onclick = e => {
+      e.stopPropagation();
+      if (!del.classList.contains('armed')) { del.classList.add('armed'); del.textContent = 'Delete?'; setTimeout(() => { del.classList.remove('armed'); del.textContent = '🗑'; }, 3000); return; }
+      deleteChat(c);
+    };
+    el.appendChild(d);
+  }
+}
+function startRename(row, c) {
+  const inp = document.createElement('input'); inp.value = c.title; inp.maxLength = 80;
+  row.innerHTML = ''; row.appendChild(inp); inp.focus(); inp.select();
+  let done = false;
+  const finish = async (save) => {
+    if (done) return; done = true;
+    const v = inp.value.trim();
+    if (save && v && v !== c.title) {
+      c.title = v;
+      if (mode === 'cloud') { const { error } = await rpc('pax_rename_chat', { p_token: token, p_chat: c.id, p_title: v }); if (error) toast(error.message); }
+      else { const list = guestChats(), g = list.find(x => x.id === c.id); if (g) { g.title = v; saveGuestChats(list); } }
+    }
+    renderChatList();
+  };
+  inp.onclick = e => e.stopPropagation();
+  inp.onkeydown = e => { if (e.key === 'Enter') finish(true); if (e.key === 'Escape') finish(false); };
+  inp.onblur = () => finish(true);
+}
+async function deleteChat(c) {
+  if (mode === 'cloud') { const { error } = await rpc('pax_delete_chat', { p_token: token, p_chat: c.id }); if (error) { toast(error.message); return; } }
+  else saveGuestChats(guestChats().filter(x => x.id !== c.id));
+  chats = chats.filter(x => x !== c);
+  if (curChat === c) newChat(); else renderChatList();
+}
+function newChat() {
+  curChat = { id: null, title: 'New chat' };
+  emptyState(); renderChatList(); $('input').focus();
+  if (innerWidth <= 900) document.body.classList.remove('sideOpen');
+}
+async function openChat(c) {
+  if (curChat === c) return;
+  curChat = c; renderChatList();
+  $('messages').innerHTML = '<div class="empty"><p>Loading chat…</p></div>';
+  let msgs = [];
+  if (mode === 'cloud') {
+    const { data, error } = await rpc('pax_load_chat', { p_token: token, p_chat: c.id });
+    if (error) { toast(error.message); return; }
+    msgs = data || [];
+  } else msgs = (guestChats().find(x => x.id === c.id) || { msgs: [] }).msgs;
+  if (curChat !== c) return; // switched again while loading
+  $('messages').innerHTML = '';
+  if (!msgs.length) emptyState();
+  msgs.forEach(m => addMsg(m.role, m.content, m.attachments));
+  if (innerWidth <= 900) document.body.classList.remove('sideOpen');
+}
+$('newChat').onclick = () => newChat();
+function setSide(open) { document.body.classList.toggle('sideOpen', open); setTimeout(layout, 220); try { localStorage.setItem('pax_side', open ? '1' : '0'); } catch (e) {} }
+$('btnSide').onclick = () => setSide(true);
+$('sideClose').onclick = () => setSide(false);
+
+async function typeOut(m, gen) {
+  const b = m.querySelector('.bubble'); b.textContent = '';
+  const words = gen.text.split(' ');
+  for (let i = 0; i < words.length; i++) {
+    b.textContent += (i ? ' ' : '') + words[i];
+    const id = gen.ids[i]; if (id != null && VIS.shown.includes(id)) { VIS.speak = id; VIS.speakT = 1; }
+    scrollDown(); await new Promise(r => setTimeout(r, 55));
+  }
+}
+
+function teachStarter(silent) {
+  const r = ingest(STARTER_TEXT, 8, 's');
+  brain.starter = true; dirty = true;
+  if (!silent) { const n = `Pax is learning its starter words · ${r.words.toLocaleString()} words`; addMsg('note', n); }
+  updateStats();
+}
+
+let busy = false, sendChain = Promise.resolve();
+async function send(text, files) {
+  busy = true;
+  const chat = curChat;
+  const atts = [];
+  for (const f of files) atts.push(isImage(f) ? { type: 'image', name: f.name, src: await makeThumb(f).catch(() => null) } : { type: 'file', name: f.name });
+  addMsg('user', text, atts);
+  const thinking = addMsg('pax', ''); const tb = thinking.querySelector('.bubble');
+  const status = s => { tb.innerHTML = '<span class="dots"><span></span><span></span><span></span></span>' + (s ? ` <span style="font-family:ui-sans-serif,system-ui;font-size:13px;color:var(--muted)">${esc(s)}</span>` : ''); };
+  status('');
+  persistMsg('user', text, atts, chat);
+  let seedText = text;
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i];
+    const words = await learnFromFile(f, s => status(`${f.name}: ${s}`), chat);
+    atts[i].words = words;
+    if (words && !seedText) seedText = lastExtract.slice(0, 400);
+  }
+  $('messages').appendChild(thinking); scrollDown(); // keep Pax's reply below the "learning from…" notes
+  if (text) ingest(text, 4, 'c');
+  status(''); await waitIdle(5000);
+  const gen = respond(seedText || '');
+  await typeOut(thinking, gen);
+  persistMsg('pax', gen.text, null, chat);
+  busy = false; $('input').focus();
+}
+
+// ---- reading files: text, PDF, Word, HTML, and words inside images (OCR)
+let lastExtract = '';
+const TEXT_EXT = new Set(['txt','md','markdown','csv','tsv','json','log','js','ts','py','java','c','cpp','h','cs','css','xml','yml','yaml','ini','srt','rtf','lua','sh']);
+const isImage = f => (f.type || '').startsWith('image/') || /\.(png|jpe?g|gif|webp|bmp)$/i.test(f.name);
+const scripts = {};
+function loadScript(src) {
+  return scripts[src] || (scripts[src] = new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => { delete scripts[src]; rej(new Error('Could not load a helper from the internet')); }; document.head.appendChild(s); }));
+}
+async function extractText(f, prog) {
+  const ext = (f.name.split('.').pop() || '').toLowerCase();
+  if (isImage(f)) {
+    prog('loading text reader…');
+    await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+    const r = await Tesseract.recognize(f, 'eng', { logger: m => { if (m.status === 'recognizing text') prog(`reading words ${Math.round(m.progress * 100)}%`); } });
+    return (r.data.text || '').split('\n').filter(l => (l.match(/[a-z]{2,}/gi) || []).length >= 1).join('\n');
+  }
+  if (ext === 'pdf' || f.type === 'application/pdf') {
+    prog('opening PDF…');
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const pdf = await pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise;
+    const n = Math.min(pdf.numPages, 400); let out = '';
+    for (let i = 1; i <= n; i++) { const pg = await pdf.getPage(i); const tc = await pg.getTextContent(); out += tc.items.map(it => it.str).join(' ') + '\n'; prog(`page ${i}/${n}`); }
+    return out;
+  }
+  if (ext === 'docx') {
+    prog('opening Word file…');
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js');
+    return (await mammoth.extractRawText({ arrayBuffer: await f.arrayBuffer() })).value;
+  }
+  if (ext === 'html' || ext === 'htm') return new DOMParser().parseFromString(await f.text(), 'text/html').body.textContent || '';
+  if ((f.type || '').startsWith('text/') || TEXT_EXT.has(ext)) return f.text();
+  const t = await f.text(); // unknown type: use it only if it looks like text
+  const junk = (t.slice(0, 4000).match(/[\u0000-\u0008\u000E-\u001F\uFFFD]/g) || []).length;
+  return junk < 10 ? t : null;
+}
+async function learnFromFile(f, prog, chat) {
+  let text = null;
+  try { text = await extractText(f, prog); } catch (e) { console.error(e); const n = `Couldn't read “${f.name}”: ${e.message || e}`; addMsg('note', n); persistMsg('note', n, null, chat); return 0; }
+  if (text == null) { const n = `Pax can't read that kind of file yet (“${f.name}”).`; addMsg('note', n); persistMsg('note', n, null, chat); return 0; }
+  const r = ingest(text, text.length > 60000 ? 1 : 2, 'i');
+  lastExtract = text;
+  const n = r.words ? `Learning from “${f.name}” · ${r.words.toLocaleString()} words` : `No words found in “${f.name}”.`;
+  addMsg('note', n); persistMsg('note', n, null, chat);
+  if (r.words && mode === 'cloud') {
+    const { error } = await rpc('pax_add_training', { p_token: token, p_title: f.name, p_content: text.slice(0, 500000), p_words: r.words });
+    if (error) console.error(error);
+  }
+  updateStats();
+  return r.words;
+}
+function makeThumb(f) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(f), img = new Image();
+    img.onload = () => {
+      const max = 720, sc = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+      const g = c.getContext('2d'); g.fillStyle = '#1c1c21'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', 0.8));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('bad image')); };
+    img.src = url;
+  });
+}
+
+// ---- attachment tray
+let tray = [];
+function addToTray(list) {
+  for (const f of list) { if (tray.length >= 10) { toast('Up to 10 attachments at once'); break; } if (f.size > 25e6) { toast(f.name + ' is over 25 MB'); continue; } tray.push(f); }
+  renderTray();
+}
+function renderTray() {
+  const t = $('tray'); t.innerHTML = ''; t.classList.toggle('on', tray.length > 0);
+  tray.forEach((f, i) => {
+    const d = document.createElement('div'); d.className = 'att';
+    if (isImage(f)) { const im = new Image(); im.src = URL.createObjectURL(f); d.appendChild(im); }
+    else { const ic = document.createElement('div'); ic.className = 'ficon'; ic.textContent = (f.name.split('.').pop() || 'file').slice(0, 4); d.appendChild(ic); }
+    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = f.name; d.appendChild(nm);
+    const x = document.createElement('button'); x.className = 'x'; x.type = 'button'; x.textContent = '×'; x.onclick = () => { tray.splice(i, 1); renderTray(); }; d.appendChild(x);
+    t.appendChild(d);
+  });
+}
+$('attach').onclick = () => $('attachIn').click();
+$('attachIn').onchange = e => { addToTray(e.target.files); e.target.value = ''; };
+$('input').addEventListener('paste', e => { const fs = [...(e.clipboardData?.files || [])]; if (fs.length) { e.preventDefault(); addToTray(fs); } });
+let dragDepth = 0;
+addEventListener('dragenter', e => { if (!mode || $('importModal').classList.contains('open') || !e.dataTransfer?.types?.includes('Files')) return; dragDepth++; $('dropHint').classList.add('on'); });
+addEventListener('dragleave', () => { if (--dragDepth <= 0) { dragDepth = 0; $('dropHint').classList.remove('on'); } });
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', e => { e.preventDefault(); dragDepth = 0; $('dropHint').classList.remove('on'); if (!mode || $('importModal').classList.contains('open')) return; if (e.dataTransfer?.files?.length) addToTray(e.dataTransfer.files); });
+
+$('composer').addEventListener('submit', e => {
+  e.preventDefault(); const t = $('input').value.trim();
+  if ((!t && !tray.length) || !mode) return;
+  const files = tray; tray = []; renderTray();
+  $('input').value = ''; autoGrow();
+  sendChain = sendChain.then(() => send(t, files)).catch(console.error); // messages wait their turn
+});
+$('input').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('composer').requestSubmit(); } });
+function autoGrow() { const i = $('input'); i.style.height = 'auto'; i.style.height = Math.min(200, i.scrollHeight) + 'px'; }
+$('input').addEventListener('input', autoGrow);
+
+// --- import
+let pendingFiles = [];
+$('btnImport').onclick = () => { $('importModal').classList.add('open'); $('importText').focus(); };
+$('importCancel').onclick = () => closeImport();
+function closeImport() { $('importModal').classList.remove('open'); $('importText').value = ''; pendingFiles = []; $('fileList').textContent = ''; }
+$('drop').onclick = () => $('fileIn').click();
+$('fileIn').onchange = e => addFiles(e.target.files);
+['dragover', 'dragenter'].forEach(ev => $('drop').addEventListener(ev, e => { e.preventDefault(); $('drop').classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => $('drop').addEventListener(ev, e => { e.preventDefault(); $('drop').classList.remove('over'); }));
+$('drop').addEventListener('drop', e => addFiles(e.dataTransfer.files));
+function addFiles(list) { for (const f of list) pendingFiles.push(f); $('fileList').textContent = pendingFiles.map(f => f.name).join(', '); }
+$('importGo').onclick = async () => {
+  const pasted = $('importText').value.trim(), files = pendingFiles.slice();
+  if (!pasted && !files.length) { toast('Paste some text or add a file first'); return; }
+  closeImport();
+  for (const f of files) await learnFromFile(f, s => setProgressNote(`${f.name}: ${s}`));
+  setProgressNote('');
+  const items = pasted ? [{ title: 'Pasted text', content: pasted }] : [];
+  for (const it of items) {
+    const big = it.content.length > 60000;
+    const r = ingest(it.content, big ? 1 : 2, 'i');
+    const note = `Learning from “${it.title}” · ${r.words.toLocaleString()} words`;
+    addMsg('note', note); persistMsg('note', note);
+    if (mode === 'cloud') {
+      const { error } = await rpc('pax_add_training', { p_token: token, p_title: it.title, p_content: it.content.slice(0, 500000), p_words: r.words });
+      if (error) console.error(error);
+    }
+  }
+  if (brain.vocab.length >= MAX_VOCAB) toast(`Pax's vocabulary is full (${MAX_VOCAB} words). New words count as unknown.`);
+  updateStats();
+};
+
+// --- log + menu
+$('btnLog').onclick = () => { if (!document.body.classList.contains('sideOpen')) { setSide(true); $('log').classList.remove('hidden'); } else $('log').classList.toggle('hidden'); };
+$('logClose').onclick = () => $('log').classList.add('hidden');
+$('btnAccount').onclick = e => { e.stopPropagation(); $('menu').classList.toggle('open'); };
+document.addEventListener('click', e => { if (!$('menu').contains(e.target)) $('menu').classList.remove('open'); });
+$('mStarter').onclick = () => { $('menu').classList.remove('open'); if (!mode) return; teachStarter(); };
+$('mExport').onclick = async () => {
+  const s = `Pax knows ${brain.vocab.length - SPECIAL.length} words, has seen ${brain.wordsSeen} words of training text, and has done ${brain.steps} training steps (loss ${brain.loss?.toFixed(2) ?? '—'}).`;
+  try { await navigator.clipboard.writeText(s); toast('Copied'); } catch (e) { toast(s); }
+};
+let resetArmed = 0;
+$('mReset').onclick = async (e) => {
+  e.stopPropagation();
+  if (Date.now() - resetArmed > 4000) { resetArmed = Date.now(); $('mReset').textContent = 'Click again to erase what Pax learned'; setTimeout(() => $('mReset').textContent = "Reset Pax's brain", 4000); return; }
+  resetArmed = 0; $('mReset').textContent = "Reset Pax's brain";
+  brain = new Brain(); resetVisGlow(); queue.items = []; queue.i = 0; queue.total = 0; queue.done = 0;
+  addMsg('note', 'Pax\'s brain was reset.'); teachStarter(); $('menu').classList.remove('open');
+};
+$('mOut').onclick = async () => {
+  await saveBrain();
+  if (mode === 'cloud') { await rpc('pax_logout', { p_token: token }); token = null; try { localStorage.removeItem('pax_token'); } catch (e) {} }
+  mode = null; user = null; brain = new Brain(); resetVisGlow(); chats = []; curChat = null; renderChatList(); emptyState(); updateStats(); setSaveChip('not saved');
+  $('menu').classList.remove('open'); openAuth();
+};
+
+// --- auth
+let authMode = 'in';
+function openAuth() {
+  $('authModal').classList.add('open');
+  $('noServer').style.display = sb ? 'none' : 'block';
+  $('authBtn').disabled = !sb;
+}
+$('tabIn').onclick = () => setAuthMode('in');
+$('tabUp').onclick = () => setAuthMode('up');
+function setAuthMode(m) {
+  authMode = m; $('tabIn').classList.toggle('on', m === 'in'); $('tabUp').classList.toggle('on', m === 'up');
+  $('aPass').autocomplete = m === 'up' ? 'new-password' : 'current-password';
+  $('authBtn').textContent = m === 'up' ? 'Create account' : 'Sign in'; $('authErr').textContent = '';
+}
+$('authForm').addEventListener('submit', async e => {
+  e.preventDefault(); if (!sb) return;
+  const username = $('aUser').value.trim(), password = $('aPass').value;
+  const err = $('authErr'); err.className = 'err'; err.textContent = ''; $('authBtn').disabled = true;
+  try {
+    const { data, error } = await rpc(authMode === 'up' ? 'pax_signup' : 'pax_login', { p_username: username, p_password: password });
+    if (error) throw error;
+    if (data.error) throw new Error(data.error);
+    token = data.token;
+    try { localStorage.setItem('pax_token', token); } catch (e) {}
+    $('aPass').value = '';
+    await startCloud();
+  } catch (ex) { err.textContent = ex.message || String(ex); }
+  finally { $('authBtn').disabled = !sb; }
+});
+$('guestBtn').onclick = () => startGuest();
+
+async function startCloud() {
+  setSaveChip('loading…');
+  const { data, error } = await rpc('pax_load', { p_token: token });
+  if (error) {
+    if (!error.network) { token = null; try { localStorage.removeItem('pax_token'); } catch (e) {} } // login expired
+    setSaveChip('not saved'); openAuth(); if (error.network) $('authErr').textContent = error.message; return;
+  }
+  mode = 'cloud'; user = { username: data.username }; $('authModal').classList.remove('open');
+  $('menuWho').textContent = `Signed in as ${data.username}`;
+  brain = new Brain(data.brain); resetVisGlow();
+  chats = data.chats || [];
+  if (chats.length) { curChat = null; await openChat(chats[0]); } else newChat();
+  if (!data.brain) teachStarter();
+  setSaveChip(data.brain ? 'saved to your account' : 'new brain'); updateStats(); $('input').focus();
+}
+function startGuest() {
+  mode = 'guest'; user = null; $('authModal').classList.remove('open');
+  $('menuWho').textContent = 'Guest (this device only)';
+  let d = null; try { d = JSON.parse(localStorage.getItem('pax_guest_brain') || 'null'); } catch (e) {}
+  brain = new Brain(d); resetVisGlow();
+  // older single-chat history becomes its own chat
+  try {
+    const old = JSON.parse(localStorage.getItem('pax_guest_msgs') || 'null');
+    if (old && old.length) { const list = guestChats(); list.push({ id: 'gold', title: 'Earlier chat', updated_at: '2000-01-01', msgs: old }); saveGuestChats(list); }
+    localStorage.removeItem('pax_guest_msgs');
+  } catch (e) {}
+  chats = guestChats().map(c => ({ id: c.id, title: c.title, updated_at: c.updated_at }));
+  if (chats.length) { curChat = null; openChat(chats[0]); } else newChat();
+  if (!d) teachStarter();
+  setSaveChip(d ? 'saved on this device' : 'new brain'); updateStats(); $('input').focus();
+}
+addEventListener('beforeunload', () => { if (dirty) saveBrain(); });
+
+(async function boot() {
+  let sideOpen = innerWidth > 900; try { const v = localStorage.getItem('pax_side'); if (v != null && innerWidth > 900) sideOpen = v === '1'; } catch (e) {}
+  document.body.classList.toggle('sideOpen', sideOpen); layout();
+  emptyState(); renderChatList(); updateStats(); requestAnimationFrame(draw);
+  if (sb) {
+    try { token = localStorage.getItem('pax_token'); } catch (e) {}
+    if (token) return startCloud();
+  }
+  openAuth();
+})();
+</script>
+</body>
+</html>
