@@ -1,2 +1,65 @@
-# pax
-ai
+# Pax
+
+Pax is a small AI that runs in your browser. It has its own neural network that learns from what people teach it and from web searches. The network is drawn live behind the chat.
+
+## Setup
+
+## Server
+Pax is already connected to your Supabase project **pax** (`qndffjoyewpnatlrpwub`, US East). The tables and login functions are set up, and the project URL and public key are already in `index.html`. `supabase_setup.sql` is a record of the setup, in case you ever rebuild it on a new project.
+
+## Accounts
+Accounts use just a **username and password**, with no email. Usernames are 3-20 letters, numbers or `_`. Passwords are stored only as bcrypt hashes. After 5 wrong passwords, an account is locked for 5 minutes. Logins stay active for 60 days. There's no email, so a forgotten password can't be recovered. You can reset it from the Supabase dashboard (table `pax_accounts`).
+
+## Run it
+**Download `index.html` and open it in Chrome, Edge or Safari.** Don't open it inside the Claude app's preview, because the preview blocks connections to the server and you won't be able to sign in. You can also upload it to any static host (Netlify Drop, GitHub Pages, your own site).
+
+## Shared brain, growing network, web search
+- **One shared brain:** everything any account teaches Pax trains the same brain on the server, and every open copy of Pax picks up new lessons about every 12 seconds. Chats stay private to each account, but facts you teach can come out when someone else asks.
+- **No reset:** there's no button to erase Pax's brain.
+- **Self-expanding:** Pax starts with 20 hidden neurons and grows 2 more for every 150 new words it learns, up to 40. It can know up to 5,000 words.
+- **Looks things up first:** when you ask a question, Pax (1) searches the whole web (Tavily search, plus Wikipedia) through the `pax-search` function on your server and reads the top websites, (2) answers from what those pages say, then (3) trains on what it just looked up. No other AI writes its answers. Questions about Pax or about you come from memory. With no internet, it answers from what it already learned. The online page can't search the web.
+
+## Works offline
+- **Everything Pax looks up is learned.** Every web result it finds, up to 4 per search and about 3,000 characters each, trains the brain and is shared with every account.
+- **A copy of the brain is kept on your device.** If you open index.html with no internet while signed in, Pax starts from that copy and still answers with everything it knows, including what it found on the web before.
+- **Learning offline:** whatever you teach it offline is saved on the device. Within about 15 seconds of the internet coming back, it uploads to the shared brain. Chats you have while offline are kept on that device only.
+
+## Math and small talk
+Pax works math out exactly, with no AI and no web search:
+- **Arithmetic:** "what is 5 plus 3", "seven times eight", "(4 + 6) * 3 - 2"
+- **Percents, powers, roots, factorials:** "15% of 80", "2^10", "3 cubed", "square root of 144", "5!"
+- **Equations:** "solve 2x + 3 = 11", "x^2 = 49"
+- **Unit conversions:** "convert 10 miles to km", "100 f to c", "72 kg in pounds", "3 cups to ml"
+
+It also remembers your name ("my name is …"), knows the time and date, and understands follow-up questions like "how tall is it?".
+
+## Learning log
+The **Learning log** button opens a bar on the right side of the screen showing each training step live: the 2 words it read, the word it should guess, how wrong it was (loss), and which weights changed.
+
+## Folders
+Click **+ Folder** in the left sidebar to make a folder, and name it. To put a chat in a folder, drag it onto the folder, or click 📁 on the chat and pick a folder. Click a folder to open or close it. Its **+** starts a new chat inside it, ✎ renames it, and 🗑 (click twice) deletes it. Deleting a folder keeps its chats. With an account, folders are saved on your server. In guest mode and on the online page they're saved in that browser.
+
+## More web searches (optional)
+Pax searches with Tavily's free "keyless" mode, which is rate-limited. For more searches, get a free Tavily key at app.tavily.com (1,000 searches a month, no card). Then add it in Supabase under **Edge Functions → Secrets** as `TAVILY_API_KEY`.
+
+## Chats
+Click **+ New chat** in the left sidebar to start a new chat. Click a chat to open it, ✎ to rename it, and 🗑 twice to delete it. New chats are named after your first message. Every chat teaches the same Pax brain, so something you tell it in one chat, it can answer in another.
+
+## Files & images
+Click the paperclip, paste, or drag files onto the page. Pax reads the words out of them and trains on them:
+- text files (.txt, .md, .csv, .json, code), .html, **.pdf**, and **.docx** (Word)
+- **images**: Pax shows them in the chat and reads any words in them (OCR). The image reader downloads once the first time you use it.
+Image previews are saved with your chat history. The text read from each file is saved to your account as training data.
+
+## How Pax works
+- **The brain:** a small neural network that runs in your browser. It reads the last 2 words (each word has a 12-number "meaning"), passes them through 20 hidden neurons, and guesses the next word. It knows up to 2,500 words.
+- **Training:** every message you send and every text you import is turned into examples of "these 2 words → next word". The network is trained on them with backpropagation. It never uses Pax's own replies or any outside data.
+- **The background:** the live network. Blue lines are positive weights and orange lines are negative ones. Lines that just changed light up, and dots travel along the connections being updated. The right column shows Pax's current guess for each word. The **Learning log** shows the exact weights changing.
+- **Replies:** Pax mixes the network's guesses with a simple memory of which words followed which. It's meant to be dumb, so expect fun nonsense until you've taught it a few thousand words.
+- **Saving:** the brain, your chats and your imported texts are saved to your username's account in Supabase. Guest mode saves only in that browser.
+
+
+## Files in this repo
+- `index.html`: the whole app (one file)
+- `supabase_setup.sql`: a record of the database setup
+- `supabase/functions/pax-search/index.ts`: the web search server function
