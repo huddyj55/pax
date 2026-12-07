@@ -78,6 +78,30 @@
   #sideClose{background:rgba(255,255,255,.06);color:var(--muted);width:36px;height:36px;border-radius:10px;font-size:16px;border:1px solid var(--line)}
   .sideLabel{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;padding:6px 6px 0}
   #chatList{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:2px;min-height:60px}
+  .sideRow{display:flex;align-items:center;justify-content:space-between;padding-right:2px}
+  #newFolder{background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--line);border-radius:8px;font-size:12px;padding:4px 9px}
+  #newFolder:hover{background:rgba(255,255,255,.12)}
+  .fitem{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 8px;border-radius:9px;cursor:pointer;font-size:13.5px;color:#e8e6df;font-weight:600}
+  .fitem:hover{background:rgba(255,255,255,.06)}
+  .fitem .arrow{width:12px;color:var(--muted);font-size:11px;flex:none}
+  .fitem .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fitem .count{font-size:11px;color:var(--muted);font-weight:400}
+  .fitem button{background:none;color:var(--muted);font-size:13px;padding:2px 5px;border-radius:6px;opacity:0}
+  .fitem:hover button{opacity:1}
+  .fitem button:hover{background:rgba(255,255,255,.1);color:var(--text)}
+  .fitem button.del.armed{color:#ff8f7a;opacity:1}
+  .fitem input{flex:1;background:#131317;border:1px solid rgba(217,119,87,.6);color:var(--text);border-radius:6px;padding:3px 6px;font:inherit;font-size:13px;outline:none;min-width:0}
+  .fkids{display:flex;flex-direction:column;gap:2px;margin-left:14px;padding-left:6px;border-left:1px solid var(--line)}
+  .fkids .empty-f{font-size:12px;color:var(--muted);padding:5px 8px}
+  .dropzone.over{background:rgba(217,119,87,.18);outline:1px dashed rgba(217,119,87,.7)}
+  .sideLabel.dropzone{border-radius:8px}
+  .citem.dragging{opacity:.4}
+  #moveMenu{position:fixed;z-index:20;background:var(--panel-solid);border:1px solid var(--line);border-radius:10px;padding:5px;min-width:180px;box-shadow:0 10px 30px rgba(0,0,0,.5);display:none}
+  #moveMenu.open{display:block}
+  #moveMenu .h{font-size:11px;color:var(--muted);padding:5px 8px;text-transform:uppercase;letter-spacing:.06em}
+  #moveMenu button{display:block;width:100%;text-align:left;background:none;color:var(--text);padding:7px 9px;border-radius:7px;font-size:13px}
+  #moveMenu button:hover{background:rgba(255,255,255,.08)}
+  #moveMenu button.cur{color:var(--accent2)}
   .citem{display:flex;align-items:center;gap:4px;padding:8px 8px 8px 10px;border-radius:9px;cursor:pointer;font-size:13.5px;color:#d6d4cc}
   .citem:hover{background:rgba(255,255,255,.06)}
   .citem.on{background:rgba(217,119,87,.16);color:#fff}
@@ -200,7 +224,7 @@
 
 <aside id="side">
   <div class="top"><button class="primary" id="newChat">+ New chat</button><button id="sideClose" title="Hide chats" aria-label="Hide chats">«</button></div>
-  <div class="sideLabel">Your chats</div>
+  <div class="sideRow"><div class="sideLabel">Your chats</div><button id="newFolder" title="Make a folder to organize your chats">+ Folder</button></div>
   <div id="chatList"></div>
 </aside>
 <aside id="log">
@@ -239,6 +263,7 @@
 </div>
 
 <div id="toast"></div>
+<div id="moveMenu"></div>
 <div id="dropHint">Drop files or images to teach Pax</div>
 <div id="viewer"><img alt=""></div>
 
@@ -605,6 +630,12 @@ async function respond(text, hooks = {}) {
       const ws = answer(q);
       if (ws) return { text: detok(ws), ids: ws.map(w => brain.index[w] ?? -1) };
     }
+    // if something people taught it clearly answers this, use that
+    {
+      const qw = [...new Set(tokenize(q).filter(w => /[a-z0-9]/.test(w) && !Q_SKIP.has(w)).map(stem))];
+      const ws = qw.length ? answer(q) : null;
+      if (ws) { const have = new Set(ws.map(stem)); if (qw.every(w => have.has(w))) return { text: detok(ws), ids: ws.map(w => brain.index[w] ?? -1) }; }
+    }
     // everything else: 1) look it up  2) answer from what it found  3) THEN train on it (after the reply)
     if (webSearch) {
       const whole = q.replace(/\s+/g, ' ').trim();
@@ -892,6 +923,12 @@ $('viewer').onclick = () => $('viewer').classList.remove('open');
 function scrollDown() { const c = $('chat'); c.scrollTop = c.scrollHeight; }
 // ---- chats
 let chats = [], curChat = null;   // curChat: { id, title } — id is null until its first message is saved
+let folders = [], newChatFolder = null;   // folders: [{ id, name }]; chats carry folder_id
+let openFolders = new Set(); try { openFolders = new Set(JSON.parse(localStorage.getItem('pax_open_folders') || '[]')); } catch (e) {}
+const saveOpenFolders = () => { try { localStorage.setItem('pax_open_folders', JSON.stringify([...openFolders])); } catch (e) {} };
+const folderKey = () => chatKey() + '_folders';
+function localFolders() { try { return JSON.parse(localStorage.getItem(folderKey()) || '[]'); } catch (e) { return []; } }
+function saveLocalFolders() { try { localStorage.setItem(folderKey(), JSON.stringify(folders)); } catch (e) {} }
 let persistChain = Promise.resolve();
 const chatTitle = (text, atts) => (text || (atts && atts[0] && atts[0].name) || 'New chat').replace(/\s+/g, ' ').slice(0, 40);
 const chatKey = () => mode === 'offline' ? 'pax_offline_chats' : 'pax_guest_chats';
@@ -912,9 +949,10 @@ async function createChat(chat, title) {
     chat.id = data.id; chat.updated_at = data.updated_at;
   } else {
     chat.id = 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); chat.updated_at = new Date().toISOString();
-    const list = guestChats(); list.unshift({ id: chat.id, title, updated_at: chat.updated_at, msgs: [] }); saveGuestChats(list);
+    const list = guestChats(); list.unshift({ id: chat.id, title, updated_at: chat.updated_at, folder_id: chat.folder_id || null, msgs: [] }); saveGuestChats(list);
   }
-  chats.unshift(chat); renderChatList();
+  chats.unshift(chat);
+  if (chat.folder_id) await moveChat(chat, chat.folder_id, true); else renderChatList();
   return true;
 }
 function persistMsg(role, content, atts, chat) {
@@ -935,24 +973,140 @@ function persistMsg(role, content, atts, chat) {
     chats.sort((a, b) => (b.updated_at || '').localeCompare(a.updated_at || '')); renderChatList();
   }).catch(console.error);
 }
+function chatRow(c) {
+  const d = document.createElement('div'); d.className = 'citem' + (curChat && c.id && curChat.id === c.id ? ' on' : '');
+  d.draggable = true;
+  const t = document.createElement('span'); t.className = 't'; t.textContent = c.title; d.appendChild(t);
+  const mv = document.createElement('button'); mv.textContent = '📁'; mv.title = 'Move to folder'; d.appendChild(mv);
+  const rn = document.createElement('button'); rn.textContent = '✎'; rn.title = 'Rename'; d.appendChild(rn);
+  const del = document.createElement('button'); del.className = 'del'; del.textContent = '🗑'; del.title = 'Delete'; d.appendChild(del);
+  d.onclick = () => openChat(c);
+  mv.onclick = e => { e.stopPropagation(); openMoveMenu(c, mv); };
+  rn.onclick = e => { e.stopPropagation(); startRename(d, c); };
+  del.onclick = e => {
+    e.stopPropagation();
+    if (!del.classList.contains('armed')) { del.classList.add('armed'); del.textContent = 'Delete?'; setTimeout(() => { del.classList.remove('armed'); del.textContent = '🗑'; }, 3000); return; }
+    deleteChat(c);
+  };
+  d.ondragstart = e => { dragChat = c; d.classList.add('dragging'); try { e.dataTransfer.setData('text/plain', c.title); e.dataTransfer.effectAllowed = 'move'; } catch (x) {} };
+  d.ondragend = () => { dragChat = null; d.classList.remove('dragging'); document.querySelectorAll('.dropzone.over').forEach(z => z.classList.remove('over')); };
+  return d;
+}
+let dragChat = null;
+function makeDropzone(el, folderId) {
+  el.classList.add('dropzone');
+  el.addEventListener('dragover', e => { if (!dragChat) return; e.preventDefault(); e.stopPropagation(); el.classList.add('over'); });
+  el.addEventListener('dragleave', () => el.classList.remove('over'));
+  el.addEventListener('drop', e => { if (!dragChat) return; e.preventDefault(); e.stopPropagation(); el.classList.remove('over'); const c = dragChat; dragChat = null; moveChat(c, folderId); });
+}
 function renderChatList() {
   const el = $('chatList'); el.innerHTML = '';
-  if (!chats.length) { el.innerHTML = '<div class="noChats">No chats yet. Say something to Pax to start one.</div>'; return; }
-  for (const c of chats) {
-    const d = document.createElement('div'); d.className = 'citem' + (curChat && c.id && curChat.id === c.id ? ' on' : '');
-    const t = document.createElement('span'); t.className = 't'; t.textContent = c.title; d.appendChild(t);
-    const rn = document.createElement('button'); rn.textContent = '✎'; rn.title = 'Rename'; d.appendChild(rn);
-    const del = document.createElement('button'); del.className = 'del'; del.textContent = '🗑'; del.title = 'Delete'; d.appendChild(del);
-    d.onclick = () => openChat(c);
-    rn.onclick = e => { e.stopPropagation(); startRename(d, c); };
+  const known = new Set(folders.map(f => f.id));
+  for (const f of folders) {
+    const kids = chats.filter(c => c.id && c.folder_id === f.id);
+    const open = openFolders.has(f.id) || (curChat && kids.includes(curChat));
+    const row = document.createElement('div'); row.className = 'fitem';
+    const ar = document.createElement('span'); ar.className = 'arrow'; ar.textContent = open ? '▾' : '▸'; row.appendChild(ar);
+    const ic = document.createElement('span'); ic.textContent = '📁'; row.appendChild(ic);
+    const t = document.createElement('span'); t.className = 't'; t.textContent = f.name; row.appendChild(t);
+    const n = document.createElement('span'); n.className = 'count'; n.textContent = kids.length; row.appendChild(n);
+    const add = document.createElement('button'); add.textContent = '+'; add.title = 'New chat in this folder'; row.appendChild(add);
+    const rn = document.createElement('button'); rn.textContent = '✎'; rn.title = 'Rename folder'; row.appendChild(rn);
+    const del = document.createElement('button'); del.className = 'del'; del.textContent = '🗑'; del.title = 'Delete folder (keeps its chats)'; row.appendChild(del);
+    row.onclick = () => { if (openFolders.has(f.id)) openFolders.delete(f.id); else openFolders.add(f.id); saveOpenFolders(); renderChatList(); };
+    add.onclick = e => { e.stopPropagation(); openFolders.add(f.id); saveOpenFolders(); newChat(f.id); };
+    rn.onclick = e => { e.stopPropagation(); renameFolderInline(row, f); };
     del.onclick = e => {
       e.stopPropagation();
       if (!del.classList.contains('armed')) { del.classList.add('armed'); del.textContent = 'Delete?'; setTimeout(() => { del.classList.remove('armed'); del.textContent = '🗑'; }, 3000); return; }
-      deleteChat(c);
+      deleteFolder(f);
     };
-    el.appendChild(d);
+    makeDropzone(row, f.id);
+    el.appendChild(row);
+    if (open) {
+      const box = document.createElement('div'); box.className = 'fkids';
+      if (!kids.length && !(curChat && !curChat.id && newChatFolder === f.id)) { const e2 = document.createElement('div'); e2.className = 'empty-f'; e2.textContent = 'Empty. Drag a chat here or press +'; box.appendChild(e2); }
+      if (curChat && !curChat.id && newChatFolder === f.id) { const nc = document.createElement('div'); nc.className = 'citem on'; nc.innerHTML = '<span class="t">New chat</span>'; box.appendChild(nc); }
+      kids.forEach(c => box.appendChild(chatRow(c)));
+      makeDropzone(box, f.id);
+      el.appendChild(box);
+    }
   }
+  const loose = chats.filter(c => c.id && !(c.folder_id && known.has(c.folder_id)));
+  if (folders.length) {
+    const lab = document.createElement('div'); lab.className = 'sideLabel'; lab.textContent = 'Not in a folder';
+    makeDropzone(lab, null); el.appendChild(lab);
+  }
+  if (!chats.length && !folders.length) { el.insertAdjacentHTML('beforeend', '<div class="noChats">No chats yet. Say something to Pax to start one.</div>'); return; }
+  loose.forEach(c => el.appendChild(chatRow(c)));
+  if (folders.length) makeDropzone(el, null);
 }
+// ----- folders: make, rename, delete, move chats
+async function createFolder(name) {
+  let f;
+  if (mode === 'cloud') {
+    const { data, error } = await rpc('pax_create_folder', { p_token: token, p_name: name });
+    if (error) { toast(error.message); return null; }
+    f = { id: data.id, name: data.name };
+  } else f = { id: 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name };
+  folders.push(f); if (mode !== 'cloud') saveLocalFolders();
+  openFolders.add(f.id); saveOpenFolders();
+  return f;
+}
+async function renameFolder(f, name) {
+  f.name = name;
+  if (mode === 'cloud') { const { error } = await rpc('pax_rename_folder', { p_token: token, p_folder: f.id, p_name: name }); if (error) toast(error.message); }
+  else saveLocalFolders();
+}
+async function deleteFolder(f) {
+  if (mode === 'cloud') { const { error } = await rpc('pax_delete_folder', { p_token: token, p_folder: f.id }); if (error) { toast(error.message); return; } }
+  folders = folders.filter(x => x !== f);
+  for (const c of chats) if (c.folder_id === f.id) c.folder_id = null;
+  if (mode !== 'cloud') { saveLocalFolders(); const list = guestChats(); list.forEach(c => { if (c.folder_id === f.id) c.folder_id = null; }); saveGuestChats(list); }
+  if (newChatFolder === f.id) newChatFolder = null;
+  renderChatList();
+}
+async function moveChat(c, folderId, quiet) {
+  if (!c.id) { c.folder_id = folderId; renderChatList(); return; }
+  const before = c.folder_id || null;
+  c.folder_id = folderId || null; renderChatList();
+  if (mode === 'cloud') {
+    const { error } = await rpc('pax_move_chat', { p_token: token, p_chat: c.id, p_folder: folderId || null });
+    if (error) { c.folder_id = before; renderChatList(); toast(error.message); return; }
+  } else {
+    const list = guestChats(), g = list.find(x => x.id === c.id); if (g) { g.folder_id = folderId || null; saveGuestChats(list); }
+  }
+  if (folderId) { openFolders.add(folderId); saveOpenFolders(); }
+  if (!quiet) { const f = folders.find(x => x.id === folderId); toast(f ? `Moved to “${f.name}”` : 'Moved out of the folder'); }
+}
+function renameFolderInline(row, f) {
+  const inp = document.createElement('input'); inp.value = f.name; inp.maxLength = 60;
+  row.innerHTML = ''; row.appendChild(inp); inp.focus(); inp.select();
+  let done = false;
+  const finish = async (save) => { if (done) return; done = true; const v = inp.value.trim(); if (save && v && v !== f.name) await renameFolder(f, v); renderChatList(); };
+  inp.onclick = e => e.stopPropagation();
+  inp.onkeydown = e => { if (e.key === 'Enter') finish(true); if (e.key === 'Escape') finish(false); };
+  inp.onblur = () => finish(true);
+}
+$('newFolder').onclick = async () => {
+  if (!mode) return;
+  const f = await createFolder('New folder'); if (!f) return;
+  renderChatList();
+  const rows = [...document.querySelectorAll('#chatList .fitem')]; const row = rows[folders.indexOf(f)];
+  if (row) renameFolderInline(row, f);
+};
+function openMoveMenu(c, anchor) {
+  const m = $('moveMenu'); m.innerHTML = '';
+  const h = document.createElement('div'); h.className = 'h'; h.textContent = 'Move “' + c.title.slice(0, 24) + '” to'; m.appendChild(h);
+  const opt = (label, fid) => { const b = document.createElement('button'); b.textContent = label; if ((c.folder_id || null) === fid) b.classList.add('cur'); b.onclick = e => { e.stopPropagation(); m.classList.remove('open'); moveChat(c, fid); }; m.appendChild(b); };
+  folders.forEach(f => opt('📁 ' + f.name, f.id));
+  opt('No folder', null);
+  const nb = document.createElement('button'); nb.textContent = '+ New folder…'; nb.onclick = async e => { e.stopPropagation(); m.classList.remove('open'); const f = await createFolder('New folder'); if (!f) return; await moveChat(c, f.id, true); const rows = [...document.querySelectorAll('#chatList .fitem')]; const row = rows[folders.indexOf(f)]; if (row) renameFolderInline(row, f); }; m.appendChild(nb);
+  const r = anchor.getBoundingClientRect();
+  m.style.left = Math.min(innerWidth - 200, r.left) + 'px'; m.style.top = Math.min(innerHeight - 40 - (folders.length + 3) * 32, r.bottom + 4) + 'px';
+  m.classList.add('open');
+}
+document.addEventListener('click', e => { if (!$('moveMenu').contains(e.target)) $('moveMenu').classList.remove('open'); });
 function startRename(row, c) {
   const inp = document.createElement('input'); inp.value = c.title; inp.maxLength = 80;
   row.innerHTML = ''; row.appendChild(inp); inp.focus(); inp.select();
@@ -977,8 +1131,9 @@ async function deleteChat(c) {
   chats = chats.filter(x => x !== c);
   if (curChat === c) newChat(); else renderChatList();
 }
-function newChat() {
-  curChat = { id: null, title: 'New chat' };
+function newChat(folderId) {
+  newChatFolder = typeof folderId === 'string' ? folderId : null;
+  curChat = { id: null, title: 'New chat', folder_id: newChatFolder };
   emptyState(); renderChatList(); $('input').focus();
   if (innerWidth <= 900) document.body.classList.remove('sideOpen');
 }
@@ -1015,12 +1170,13 @@ async function typeOut(m, gen) {
 
 // ---- shared brain: everything anyone teaches goes into one feed every copy of Pax trains on
 let syncUpto = 0, postedIds = new Set(), feedTimer = null, pulling = false;
-const EPOCHS = { chat: 4, import: 2, web: 3 };
+const EPOCHS = { chat: 4, import: 2, web: 3, answer: 2 };
 let pending = [];              // lessons not uploaded yet (no internet)
 const savePending = () => idb.set('cloud:pending', pending);
-const SRC = { chat: 'c', import: 'i', web: 'w' };
+const SRC = { chat: 'c', import: 'i', web: 'w', answer: 'w' };
 async function teach(text, kind) {
   const r = ingest(text, kind === 'import' && text.length > 60000 ? 1 : EPOCHS[kind], SRC[kind]);
+  if (r.words && artDb) shareLesson(kind, text);
   if (r.words && mode === 'offline') { pending.push({ kind, content: text.slice(0, 300000) }); savePending(); }
   else if (r.words && mode === 'cloud') {
     const { data, error } = await rpc('pax_shared_add', { p_token: token, p_kind: kind, p_content: text.slice(0, 300000) });
@@ -1107,8 +1263,8 @@ async function send(text, files) {
   $('messages').appendChild(thinking); // reply goes below any "searched the web" note
   await typeOut(thinking, gen);
   persistMsg('pax', gen.text, null, chat);
-  if (gen.learn) await gen.learn();   // train on what it just looked up
-  busy = false; $('input').focus();
+  if (gen.learn) await gen.learn();   // train on what it just said / looked up
+  busy = false; if (!document.activeElement || document.activeElement === document.body || document.activeElement === $('send')) $('input').focus();
 }
 
 // ---- web search through the Pax server (Wikipedia + DuckDuckGo)
@@ -1141,37 +1297,84 @@ if (sb) webSearch = async (query, hooks) => {
   return { results, first, learn };
 };
 
-// ---- on a published Claude page (no server): look things up by asking Claude instead
-if (!sb && window.claude && typeof window.claude.use === 'function') {
-  window.claude.use('sample').then(sample => {
-    if (!sample) return;
-    webSearch = async (query, hooks) => {
-      hooks.status && hooks.status(`looking up “${query}”…`);
-      let text = '';
+// ================= online (published) page: shared lessons for everyone =================
+let artDb = null, artUser = null, canShare = true, shareWarned = false;
+const seenLessons = new Set();
+let writerTag = null, myBatch = null, lessonsReady = false, shareChain = Promise.resolve(), shareQueue = [];
+const LESSON_MAX = 20000, BATCH_MAX = 150000;
+const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+function shareLesson(kind, text) {
+  for (let i = 0; i < text.length; i += LESSON_MAX) shareQueue.push({ kind, text: text.slice(i, i + LESSON_MAX) });
+  if (lessonsReady) flushShares();
+}
+function flushShares() {
+  shareChain = shareChain.then(async () => {
+    while (shareQueue.length && canShare && artDb) {
+      const l = shareQueue[0];
+      const item = { id: writerTag + '-' + rid(), kind: l.kind, text: l.text, at: Date.now() };
+      const size = JSON.stringify(item).length;
+      if (!myBatch || myBatch.size + size > BATCH_MAX || myBatch.items.length >= 400)
+        myBatch = { id: 'b-' + writerTag + '-' + rid(), n: (myBatch ? myBatch.n : 0) + 1, items: [], size: 200 };
+      const items = myBatch.items.concat([item]);
       try {
-        const r = await sample(
-          'You are a reference lookup for a small learning chatbot. Answer the question below with 2 to 4 short, plain, factual sentences. ' +
-          'No markdown, no lists, no greetings, no follow-up questions. If it is not a factual question, give a short general fact about the topic instead.\n\n' +
-          'Question: ' + (hooks.question || query), { modelTier: 'quick' });
-        text = (r && r.text || '').replace(/[*_#`>]/g, '').replace(/\s+/g, ' ').trim();
+        await artDb.doc('lessons/' + myBatch.id).set({ writer: writerTag, n: myBatch.n, items, at: Date.now() });
+        myBatch.items = items; myBatch.size += size; seenLessons.add(item.id); saveSeen();
+        shareQueue.shift();
       } catch (e) {
         console.error(e);
-        const n = e && e.code === 'not_granted' ? "Pax isn't allowed to look things up on this page." : e && e.code === 'rate_limited' ? 'Too many lookups for now. Try again in a bit.' : "Couldn't look that up right now.";
-        addMsg('note', n); return null;
+        if (e && e.code === 'unavailable') { await new Promise(r => setTimeout(r, 1500 + Math.random() * 1500)); continue; }
+        if (e && (e.code === 'invalid_argument' || e.code === 'not_granted')) {
+          canShare = false;
+          if (!shareWarned) { shareWarned = true; toast("You can use Pax here, but only people the owner lets edit it can teach the shared brain. What you teach stays on this device."); }
+        } else if (e && e.code === 'quota_exceeded') toast("Pax's shared memory is full.");
+        shareQueue = []; break;
       }
-      if (!text) return null;
-      const n = `Looked up “${query}” (asked Claude, not a live web search)`;
-      addMsg('note', n); persistMsg('note', n, null, hooks.chat);
-      const first = (text.match(/^[^.!?]+[.!?]/) || [text.slice(0, 200)])[0].trim();
-      const learn = async () => {
-        const r = await teach(text, 'web');
-        const m = `Now training on what it looked up · ${r.words.toLocaleString()} words`;
-        addMsg('note', m); persistMsg('note', m, null, hooks.chat);
-      };
-      return { results: [{ title: query, source: 'Claude', url: null, text }], first, learn };
-    };
-  }).catch(() => {});
+    }
+  });
 }
+let seenTimer = null;
+function saveSeen() { clearTimeout(seenTimer); seenTimer = setTimeout(() => idb.set('art:seen', [...seenLessons]), 800); }
+
+async function startLessonSync() {
+  (await idb.get('art:seen') || []).forEach(id => seenLessons.add(id));
+  try { writerTag = localStorage.getItem('pax_writer'); } catch (e) {}
+  if (!writerTag) { writerTag = 'w' + rid(); try { localStorage.setItem('pax_writer', writerTag); } catch (e) {} }
+  let first = true;
+  const loadTimer = setTimeout(() => { if (first) setSaveChip('shared brain unreachable for now'); }, 10000);
+  artDb.collection('lessons').onSnapshot(async snap => {
+    const fresh = [];
+    for (const d of snap.docs) {
+      const body = d.data(); if (!body || !Array.isArray(body.items)) continue;
+      if (body.writer === writerTag && (!myBatch || (body.n || 0) >= myBatch.n))
+        myBatch = { id: d.id, n: body.n || 1, items: body.items.slice(), size: JSON.stringify(body).length };
+      for (const it of body.items) if (it && typeof it.id === 'string' && typeof it.text === 'string' && !seenLessons.has(it.id)) fresh.push(it);
+    }
+    fresh.sort((a, b) => (a.at || 0) - (b.at || 0));
+    for (const it of fresh) { seenLessons.add(it.id); ingest(it.text.slice(0, LESSON_MAX), EPOCHS[it.kind] || 2, SRC[it.kind] || 'i'); }
+    if (fresh.length) { saveSeen(); dirty = true; scheduleSave(2500); updateStats(); }
+    if (first && !snap.metadata.fromCache) {
+      first = false; clearTimeout(loadTimer); lessonsReady = true;
+      if (fresh.length) addMsg('note', `Pax caught up on ${fresh.length} thing${fresh.length > 1 ? 's' : ''} people taught it`);
+      setSaveChip('shared brain');
+      // first time ever: the owner's earlier lessons from this browser seed the shared brain
+      if (snap.empty && artUser && await artUser.isOwner().catch(() => false)) {
+        const mine = brain.sents.filter(x => x[1] !== 's').map(x => detok(x[0].split(' '))).join(' ');
+        if (mine.length > 20) { shareQueue.push(...chunkLessons('import', mine)); }
+      }
+      flushShares();
+    } else if (!first && fresh.length) toast(`Pax learned ${fresh.length} new thing${fresh.length > 1 ? 's' : ''} from someone else`);
+  }, e => { console.error(e); clearTimeout(loadTimer); setSaveChip('saved on this device'); });
+}
+function chunkLessons(kind, text) { const out = []; for (let i = 0; i < text.length; i += LESSON_MAX) out.push({ kind, text: text.slice(i, i + LESSON_MAX) }); return out; }
+
+async function initPublishedPage() {
+  if (sb || !window.claude || typeof window.claude.use !== 'function') return;
+  const [d, u] = await Promise.all(['db', 'user'].map(n => window.claude.use(n).catch(() => null)));
+  artUser = u; artDb = d;
+  if (artDb) { await waitForMode(); startLessonSync(); }
+}
+function waitForMode() { return new Promise(res => { const t = setInterval(() => { if (mode) { clearInterval(t); res(); } }, 200); }); }
 
 // ---- reading files: text, PDF, Word, HTML, and words inside images (OCR)
 let lastExtract = '';
@@ -1326,7 +1529,7 @@ $('mOut').onclick = async () => {
   await saveBrain();
   if (mode === 'cloud' || mode === 'offline') { rpc('pax_logout', { p_token: token }); token = null; try { localStorage.removeItem('pax_token'); } catch (e) {} }
   clearInterval(feedTimer);
-  mode = null; user = null; brain = new Brain(); resetVisGlow(); chats = []; curChat = null; renderChatList(); emptyState(); updateStats(); setSaveChip('not saved');
+  mode = null; user = null; brain = new Brain(); resetVisGlow(); chats = []; folders = []; curChat = null; renderChatList(); emptyState(); updateStats(); setSaveChip('not saved');
   $('menu').classList.remove('open'); openAuth();
 };
 
@@ -1376,7 +1579,7 @@ async function startCloud() {
   const { data: sh } = await rpc('pax_shared_load', { p_token: token });
   brain = new Brain(sh && sh.brain); syncUpto = (sh && sh.upto) || 0; postedIds.clear(); resetVisGlow(); layout();
   if (sh && sh.brain) cacheBrain();
-  chats = data.chats || [];
+  chats = data.chats || []; folders = data.folders || [];
   if (chats.length) { curChat = null; await openChat(chats[0]); } else newChat();
   if (!(sh && sh.brain)) teachStarter();
   setSaveChip('shared brain'); updateStats(); $('input').focus();
@@ -1390,7 +1593,7 @@ async function startOffline() {
   $('menuWho').textContent = `${user.username} · offline`;
   brain = new Brain(c.brain); syncUpto = c.upto || 0; postedIds.clear(); resetVisGlow(); layout();
   pending = (await idb.get('cloud:pending')) || [];
-  chats = guestChats().map(x => ({ id: x.id, title: x.title, updated_at: x.updated_at }));
+  chats = guestChats().map(x => ({ id: x.id, title: x.title, updated_at: x.updated_at, folder_id: x.folder_id || null })); folders = localFolders();
   newChat();
   addMsg('note', 'No internet. Pax is using the brain saved on this device. What it learns now uploads when you are back online.');
   setSaveChip('offline · saved on this device'); updateStats();
@@ -1408,7 +1611,7 @@ async function startGuest() {
     if (old && old.length) { const list = guestChats(); list.push({ id: 'gold', title: 'Earlier chat', updated_at: '2000-01-01', msgs: old }); saveGuestChats(list); }
     localStorage.removeItem('pax_guest_msgs');
   } catch (e) {}
-  chats = guestChats().map(c => ({ id: c.id, title: c.title, updated_at: c.updated_at }));
+  chats = guestChats().map(c => ({ id: c.id, title: c.title, updated_at: c.updated_at, folder_id: c.folder_id || null })); folders = localFolders();
   if (chats.length) { curChat = null; openChat(chats[0]); } else newChat();
   if (!d) teachStarter();
   setSaveChip(d ? 'saved on this device' : 'new brain'); updateStats(); $('input').focus();
@@ -1421,10 +1624,12 @@ addEventListener('beforeunload', () => { if (dirty) saveBrain(); });
   let logOpen = innerWidth > 1200; try { const v = localStorage.getItem('pax_log'); if (v != null && innerWidth > 900) logOpen = v === '1'; } catch (e) {}
   document.body.classList.toggle('logOpen', logOpen); layout();
   emptyState(); renderChatList(); updateStats(); requestAnimationFrame(draw);
+  initPublishedPage();
   if (sb) {
     try { token = localStorage.getItem('pax_token'); } catch (e) {}
     if (token) return startCloud();
   }
+  if (!sb && window.claude) return startGuest();   // published page: no sign-in needed
   openAuth();
 })();
 </script>
