@@ -24,6 +24,15 @@ Accounts use just a **username and password**, with no email. Usernames are 3-20
 - **A copy of the brain is kept on your device.** If you open index.html with no internet while signed in, Pax starts from that copy and still answers with everything it knows, including what it found on the web before.
 - **Learning offline:** whatever you teach it offline is saved on the device. Within about 15 seconds of the internet coming back, it uploads to the shared brain. Chats you have while offline are kept on that device only.
 
+## Math and small talk
+Pax works math out exactly, with no AI and no web search:
+- **Arithmetic:** "what is 5 plus 3", "seven times eight", "(4 + 6) * 3 - 2"
+- **Percents, powers, roots, factorials:** "15% of 80", "2^10", "3 cubed", "square root of 144", "5!"
+- **Equations:** "solve 2x + 3 = 11", "x^2 = 49"
+- **Unit conversions:** "convert 10 miles to km", "100 f to c", "72 kg in pounds", "3 cups to ml"
+
+It also remembers your name ("my name is …"), knows the time and date, and understands follow-up questions like "how tall is it?".
+
 ## Learning log
 The **Learning log** button opens a bar on the right side of the screen showing each training step live: the 2 words it read, the word it should guess, how wrong it was (loss), and which weights changed.
 
