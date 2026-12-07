@@ -368,7 +368,7 @@ class Brain {
     this.index = {};
     if (d && d.v === 1) {
       Object.assign(this, { vocab: d.vocab, counts: d.counts, E: d.E, W1: d.W1, b1: d.b1, W2: d.W2, b2: d.b2,
-        tri: d.tri || {}, bi: d.bi || {}, steps: d.steps || 0, loss: d.loss ?? null, wordsSeen: d.wordsSeen || 0, starter: !!d.starter, sents: d.sents || [] });
+        tri: d.tri || {}, bi: d.bi || {}, steps: d.steps || 0, loss: d.loss ?? null, wordsSeen: d.wordsSeen || 0, starter: !!d.starter, sents: d.sents || [], caps: d.caps || {} });
     } else {
       this.vocab = []; this.counts = []; this.E = []; this.W2 = []; this.b2 = [];
       HID = START_HID;
@@ -448,7 +448,7 @@ class Brain {
   serialize() {
     const r = a => a.map(v => Math.round(v * 1e3) / 1e3);
     return { v: 1, vocab: this.vocab, counts: this.counts, E: this.E.map(r), W1: this.W1.map(r), b1: r(this.b1),
-      W2: this.W2.map(r), b2: r(this.b2), tri: this.tri, bi: this.bi, steps: this.steps, loss: this.loss, wordsSeen: this.wordsSeen, starter: !!this.starter, sents: this.sents };
+      W2: this.W2.map(r), b2: r(this.b2), tri: this.tri, bi: this.bi, steps: this.steps, loss: this.loss, wordsSeen: this.wordsSeen, starter: !!this.starter, sents: this.sents, caps: this.caps || {} };
   }
 }
 
@@ -520,13 +520,30 @@ const queue = { items: [], i: 0, total: 0, done: 0 };
 
 // Turn text into training examples: (word-2, word-1) → next word.
 const MAX_SENTS = 8000;
+function learnCaps(text) {
+  if (!brain.caps) brain.caps = {};
+  for (const m of text.matchAll(/(?:^|[^.!?]\s)([A-Z][a-z]+(?:'[a-z]+)?)\b/g)) {
+    const w = m[1], lw = w.toLowerCase();
+    if (!STOP.has(lw) && !Q_START.has(lw) && lw !== 'i') brain.caps[lw] = w;
+  }
+}
 function ingest(text, epochs, src) {
+  try { learnCaps(text); } catch (e) {}
   const pairs = []; let words = 0;
   for (const s of sentences(text)) {
     // remember the sentence itself so Pax can answer questions with it
-    if (s.length >= 3 && s[s.length - 1] !== '?') {
-      const str = s.join(' ');
-      if (!brain.sents.some(x => x[0] === str)) brain.sents.push([str, src || 'c']);
+    // ("no, actually my dog is max" is remembered as "my dog is max", so corrections replace the old fact)
+    let keep = s.slice();
+    for (;;) {
+      if (keep.length > 3 && /^(no|nope|nah|actually|wait|sorry|oh|well|um|uh|ok|okay|so|also|and|but|correction|,)$/.test(keep[0])) { keep.shift(); continue; }
+      if (keep.length > 4 && /^(hey|pax|hi)$/.test(keep[0]) && keep[1] === ',') { keep.splice(0, 2); continue; }
+      break;
+    }
+    if (keep.length >= 3 && keep[keep.length - 1] !== '?') {
+      const str = keep.join(' ');
+      const old = brain.sents.findIndex(x => x[0] === str);
+      if (old >= 0) brain.sents.splice(old, 1);        // told again: move it to "newest"
+      brain.sents.push([str, src || 'c']);
     }
     const ids = [0, 0];
     for (const w of s) { const id = brain.id(w, true); ids.push(id); brain.counts[id]++; }
@@ -603,7 +620,22 @@ function isQuestion(text) {
   const t = tokenize(text);
   return t.length > 0 && (t[t.length - 1] === '?' || Q_START.has(t[0]));
 }
-function stem(w) { return w.length > 4 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w; }
+const SAME = { called: 'name', named: 'name', names: 'name', call: 'name', nickname: 'name', colour: 'color', colours: 'color', favourite: 'favorite', fav: 'favorite', favs: 'favorite', mom: 'mother', mum: 'mother', dad: 'father', kids: 'child', children: 'child', kid: 'child', puppy: 'dog', kitty: 'cat', kitten: 'cat', automobile: 'car', yrs: 'year', yo: 'year' };
+const stemCache = new Map();
+function stem(w) {
+  if (stemCache.has(w)) return stemCache.get(w);
+  let s = w.replace(/'s$|s'$/, '');
+  if (SAME[s]) s = SAME[s];
+  else if (s.length > 4 && s.endsWith('ies')) s = s.slice(0, -3) + 'y';
+  else if (s.length > 5 && s.endsWith('ing')) s = s.slice(0, -3);
+  else if (s.length > 4 && s.endsWith('ed')) s = s.slice(0, -2);
+  else if (s.length > 3 && s.endsWith('es') && /(ch|sh|x|ss|z)es$/.test(s)) s = s.slice(0, -2);
+  else if (s.length > 3 && s.endsWith('s') && !s.endsWith('ss') && !s.endsWith('us') && !s.endsWith('is')) s = s.slice(0, -1);
+  if (s.length > 3 && /([b-df-hj-np-tv-z])\1$/.test(s)) s = s.slice(0, -1);   // running → runn → run
+  if (s.length > 3 && s.endsWith('e')) s = s.slice(0, -1);                      // name/named → nam, like/liked → lik
+  if (SAME[w]) s = SAME[w];
+  stemCache.set(w, s); return s;
+}
 function swapPerson(words) { // turns your own "i/my" into "you/your" and "you" into "i" when Pax repeats you
   const out = [];
   for (let i = 0; i < words.length; i++) {
@@ -615,6 +647,7 @@ function swapPerson(words) { // turns your own "i/my" into "you/your" and "you" 
     else if (w === 'you') r = (i === 0 || /^(are|were|can|could|will|would|should|like|love|have|had|do|did|know|think|want|need|said|say|is)$/.test(nx)) ? 'i' : 'me';
     else if (w === 'are' && out[out.length - 1] === 'i') r = 'am';
     else if (w === 'were' && out[out.length - 1] === 'i') r = 'was';
+    else if (w === 'was' && out[out.length - 1] === 'you') r = 'were';
     out.push(r);
   }
   return out;
@@ -664,13 +697,15 @@ function answer(question, fromIndex, S) {
     if (!qw.length && !((aboutPax && paxSelf) || (aboutMe && userSelf))) continue;
     if (!qw.length && !said.includes('am') && !said.includes('are') && !said.includes("i'm") && !said.includes("you're") && !said.includes('is')) continue;
     sc += qtypeBonus(qt, S[i][0]);                      // when → dates, how many → numbers, …
-    sc += i / N * 0.15;                                 // newer things you taught win ties
+    if (S[i][1] === 'c' || S[i][1] === 'i') sc += 0.3 + (i / N) * 0.6;   // what people taught beats looked-up text, newest first (corrections win)
+    else sc += i / N * 0.15;
     if (S[i][1] === 's') sc -= 0.2;           // prefer what YOU taught over starter words
     scored.push([sc, i]);
   }
   if (!scored.length) return null;
   scored.sort((a, b) => b[0] - a[0]);
   if (scored[0][0] < 0.6) return null;
+  if (S[scored[0][1]][1] === 'c' || S[scored[0][1]][1] === 'i') return pick(scored[0][1]);   // a taught fact: always the best one
   // a little randomness between near-ties so it doesn't always say the same thing
   const top = scored.filter(x => x[0] >= scored[0][0] - 0.25).slice(0, 3);
   return pick(top[Math.floor(Math.random() * top.length)][1]);
@@ -687,6 +722,34 @@ function searchQuery(text) {
 }
 // hooks the UI fills in: web search + reporting
 let webSearch = null;
+// ---- facts people told Pax: find the one that answers the question
+const CATEGORY = new Set(['color', 'colour', 'kind', 'type', 'sort', 'thing', 'one', 'much', 'many', 'old', 'big', 'tall', 'long', 'far', 'often', 'time', 'place', 'day', 'year', 'number', 'called', 'name', 'named', 'favorite', 'best', 'like']);
+function answerTaught(question) {
+  const qt = tokenize(question);
+  const all = [...new Set(qt.filter(w => /[a-z0-9]/.test(w) && !Q_SKIP.has(w)).map(stem))];
+  const core = all.filter(w => !CATEGORY.has(w) && ![...CATEGORY].some(c => stem(c) === w));
+  const need = core.length ? core : all;
+  if (!need.length) return null;
+  const aboutPax = qt.some(w => w === 'you' || w === 'your') || qt.includes('pax'), aboutMe = qt.some(w => w === 'i' || w === 'my' || w === 'me' || w === "i'm");
+  let best = null, bestSc = 0;
+  brain.sents.forEach(([str, src], i) => {
+    if (src !== 'c' && src !== 'i') return;
+    const words = str.split(' '); if (words[words.length - 1] === '?') return;
+    const st = new Set(words.map(stem));
+    const hit = need.filter(w => st.has(w)).length;
+    const cov = hit / need.length;
+    if (cov < (need.length <= 2 ? 1 : 0.67)) return;
+    const extra = all.filter(w => st.has(w)).length / all.length;
+    let sc = cov * 2 + extra + qtypeBonus(qt, str) + (i / brain.sents.length) * 0.8;   // newest wins: corrections replace old facts
+    const said = src === 'c' ? swapPerson(words) : words;
+    if (aboutMe && /^(you|your|you're)$/.test(said[0])) sc += 0.6;
+    if (aboutPax && /^(i|my|i'm)$/.test(said[0])) sc += 0.6;
+    if (aboutMe && !aboutPax && /^(i|my|i'm)$/.test(said[0]) && src === 'c') sc -= 1;   // "what's my dog's name" shouldn't answer with Pax's own dog
+    if (sc > bestSc) { bestSc = sc; best = said; }
+  });
+  return bestSc >= 1.8 ? best : null;
+}
+
 // ---- small talk Pax can always handle: your name, the time and date, thanks, help
 const PAX_CTX = { name: null, setName: () => {}, lastTopic: '' };
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -745,9 +808,16 @@ function smallTalk(text) {
 // ---- when you tell Pax something (not a question): reply sensibly instead of babbling
 const LIKES = /^(i|we) (really )?(like|love|enjoy|hate|dislike|prefer|want|need|have|own|play|watch|made|built|live|work|go)\b/;
 function statementReply(text) {
-  const toks = tokenize(text).filter(w => /[a-z0-9']/.test(w));
+  let toks = tokenize(text).filter(w => /[a-z0-9']/.test(w));
+  let fixed = false;   // "no, actually my dog is Max" → a correction
+  while (toks.length > 2 && /^(no|nope|nah|actually|wait|sorry|oh|well|um|uh|correction)$/.test(toks[0])) { fixed = fixed || toks[0] !== 'oh' && toks[0] !== 'well' && toks[0] !== 'um' && toks[0] !== 'uh'; toks.shift(); }
   if (!toks.length) return null;
   const first = toks[0];
+  if (fixed && (first === 'i' || first === 'my' || first === "i'm" || first === 'we' || first === 'our')) {
+    const said = detok(swapPerson(toks)).replace(/\.$/, '');
+    return 'Oops, thanks for fixing that! Got it: ' + said.charAt(0).toLowerCase() + said.slice(1) + '.';
+  }
+  if (fixed) return "Thanks for correcting me! I'll remember that instead.";
   // something about the user: echo it back in Pax's words ("i like snow" → "you like snow")
   if (first === 'i' || first === 'my' || first === "i'm" || first === 'we' || first === 'our') {
     const said = detok(swapPerson(toks)).replace(/\.$/, '');
@@ -814,7 +884,9 @@ async function respond(text, hooks = {}) {
       const ws = answer(q);
       if (ws) return { text: detok(ws), ids: ws.map(w => brain.index[w] ?? -1) };
     }
-    // if something people taught it clearly answers this, use that
+    // did someone tell Pax this? (checked before any web search, so you never have to repeat yourself)
+    { const tf = answerTaught(q); if (tf) return { text: detok(tf), ids: tf.map(w => brain.index[w] ?? -1) }; }
+    // if something it already knows clearly answers this, use that
     {
       const qw = [...new Set(tokenize(q).filter(w => /[a-z0-9]/.test(w) && !Q_SKIP.has(w)).map(stem))];
       const ws = qw.length ? answer(q) : null;
@@ -850,7 +922,7 @@ async function respond(text, hooks = {}) {
 function detok(ws) {
   let s = '', cap = true;
   for (const w of ws) {
-    let t = w === 'i' ? 'I' : w === 'pax' ? 'Pax' : w.replace(/^i'/, "I'");
+    let t = w === 'i' ? 'I' : w === 'pax' ? 'Pax' : (brain.caps && brain.caps[w]) ? brain.caps[w] : w.replace(/^i'/, "I'");
     if (cap && /[a-z]/.test(t[0])) t = t[0].toUpperCase() + t.slice(1);
     if (/^[.!?,]$/.test(w)) s += w; else s += (s ? ' ' : '') + t;
     cap = /[.!?]/.test(w);
