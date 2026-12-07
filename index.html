@@ -689,29 +689,92 @@ function searchQuery(text) {
 let webSearch = null;
 // ---- small talk Pax can always handle: your name, the time and date, thanks, help
 const PAX_CTX = { name: null, setName: () => {}, lastTopic: '' };
+const pick = a => a[Math.floor(Math.random() * a.length)];
 function smallTalk(text) {
-  const t = text.toLowerCase().replace(/[’`]/g, "'").replace(/\s+/g, ' ').trim().replace(/[.!?]+$/, '');
+  // tidy: lowercase, no punctuation or emoji, "hiii" → "hi", "heyyy" → "hey"
+  let t = text.toLowerCase().replace(/[’`]/g, "'").replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  t = t.replace(/\b(h)i{2,}\b/g, 'hi').replace(/\bhe+y+\b/g, 'hey').replace(/\bhel+o+\b/g, 'hello').replace(/\byo+\b/g, 'yo');
+  if (!t) return null;
+  const nm = PAX_CTX.name ? ', ' + PAX_CTX.name : '';
+  const words = (brain.vocab.length - SPECIAL.length).toLocaleString();
   let m;
-  if ((m = t.match(/^(?:hi|hey|hello)?[, ]*(?:my name is|my name's|call me|i'm called|i am called)\s+([a-z][a-z' -]{0,30})$/))) {
+  const GREET = "(?:hi|hey|hello|yo|sup|hiya|howdy|heya|greetings|hola|good (?:morning|afternoon|evening|day))";
+  const HOW = "(?:how are you|how are u|how r u|how r you|how're you|how you doing|how are you doing|how's it going|how is it going|how have you been|how's your day|how is your day|what's up|whats up|what is up|wassup|sup)";
+  const TAIL = "(?: (?:there|pax|buddy|friend|dude|man|bro|everyone|again))*";
+
+  if ((m = t.match(/^(?:(?:hi|hey|hello) )?(?:my name is|my name's|call me|i'm called|i am called|im called|i'm|i am|im) ([a-z][a-z'-]{1,20}(?: [a-z][a-z'-]{1,20})?)$/)) &&
+      (/name|call/.test(t) || /^[a-z]{2,12}$/.test(m[1]) && !/ing$/.test(m[1]) && !/^(good|fine|ok|okay|great|tired|bored|sad|happy|here|back|hungry|sorry|sure|not|so|very|just|cool|done|ready|new|a|an|the|from|in|at|going|doing|feeling|alright|well)/.test(m[1]))) {
     const name = m[1].trim().split(' ').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
     PAX_CTX.name = name; PAX_CTX.setName(name);
     return `Nice to meet you, ${name}! I'll remember your name.`;
   }
-  if (/^(what'?s|what is|do you know|tell me) my name$|^who am i$/.test(t))
+  if (/^(what'?s|what is|whats|do you know|tell me|say) my name$|^who am i$/.test(t))
     return PAX_CTX.name ? `Your name is ${PAX_CTX.name}.` : "I don't know your name yet. Tell me by saying \"my name is …\".";
-  if (/^(hi|hey|hello|yo|sup|hiya|howdy|good (morning|afternoon|evening))( pax)?$/.test(t)) {
+  if (new RegExp('^' + GREET + TAIL + ' ' + HOW + TAIL + '$').test(t))
+    return pick([`Hi${nm}! I'm doing great, thanks for asking. How are you?`, `Hey${nm}! I'm good. I've learned ${words} words so far. How about you?`]);
+  if (new RegExp('^' + GREET + TAIL + '$').test(t)) {
     const h = new Date().getHours(), part = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
-    return `${/^good/.test(t) ? part : 'Hi'}${PAX_CTX.name ? ', ' + PAX_CTX.name : ''}! What do you want to talk about?`;
+    if (/^good/.test(t)) return `${part}${nm}! What do you want to talk about?`;
+    return pick([`Hi${nm}! What do you want to talk about?`, `Hey${nm}! Ask me anything, or teach me something new.`, `Hello${nm}! What's on your mind?`]);
   }
-  if (/^(thanks|thank you|thx|ty|thank u)( pax| so much| a lot)?$/.test(t)) return "You're welcome!";
-  if (/^(what time is it|what'?s the time|what is the time|time)$/.test(t) || /\bwhat time is it\b/.test(t))
+  if (new RegExp('^' + HOW + TAIL + '$').test(t))
+    return pick([`I'm doing great${nm}! I know ${words} words now. How are you?`, "I'm good, thanks! Always learning. How about you?"]);
+  if (/^(i'?m|i am|im) (good|great|fine|ok|okay|alright|well|awesome|amazing|doing good|doing great|doing well|doing fine|not bad|pretty good)( too| thanks| thank you)*$/.test(t)) return pick(["Glad to hear it! What do you want to talk about?", "Nice! Ask me anything, or teach me something."]);
+  if (/^(i'?m|i am|im) (sad|tired|bored|not good|not great|bad|upset|stressed|sick)$/.test(t)) return pick(["Sorry to hear that. Want to talk about it, or ask me something fun?", "That's rough. I'm here if you want to chat."]);
+  if (/^(thanks|thank you|thx|ty|thank u|tysm|thanks a lot|thank you so much)( pax| so much| a lot| buddy)*$/.test(t)) return pick(["You're welcome!", "Anytime!", "Happy to help!"]);
+  if (/^(bye|goodbye|good bye|see you|see ya|cya|later|good night|goodnight|gn|night)( pax| later| soon| tomorrow)*$/.test(t)) return pick([`Bye${nm}! Come back and teach me more.`, `See you later${nm}!`]);
+  if (/^(ok|okay|k|kk|alright|sure|cool|nice|great|awesome|neat|sweet|got it|i see|oh|ohh|ah|hmm+|wow)$/.test(t)) return pick(["Cool! What else do you want to know?", "Okay! Ask me anything.", "Nice. What should we talk about next?"]);
+  if (/^(lol|lmao|haha+|hehe+|xd|rofl)$/.test(t)) return pick(["Ha! 😄", "Haha, glad you think so."]);
+  if (/^(yes|yeah|yep|yup|ya|no|nope|nah|maybe)$/.test(t)) return pick(["Okay! What do you want to talk about?", "Got it."]);
+  if (/^(who are you|what are you|what is your name|what's your name|whats your name|your name|are you an ai|are you a robot|are you real|introduce yourself)$/.test(t))
+    return `I'm Pax, a little AI with my own neural network. I learn from what people teach me and from what I look up. I know ${words} words so far.`;
+  if (/^(what can you do|help|how do you work|what do you do|commands)$/.test(t))
+    return "I can look things up and answer questions, do math (try \"what is 15% of 80\" or \"solve 2x + 3 = 11\"), convert units (\"10 miles to km\"), and learn anything you teach me. Just talk to me!";
+  if (/^(who made you|who created you|who built you)$/.test(t)) return "Kenji made me! I'm his own AI.";
+  if (/^(i love you|ily|you'?re (cool|awesome|great|smart|nice|the best|amazing)|you are (cool|awesome|great|smart|nice|the best|amazing)|good (job|bot|boy)|nice job|well done)$/.test(t)) return pick(["Thanks! You're pretty great too.", "Aw, thank you!"]);
+  if (/^(you'?re|you are|ur) (dumb|stupid|bad|wrong|useless|an idiot)$|^(that'?s|thats) wrong$|^wrong$/.test(t)) return pick(["Sorry! I'm still learning. Tell me the right answer and I'll remember it.", "Oops. Teach me what's right and I'll get it next time."]);
+  if (/^(what time is it|what'?s the time|what is the time|time|whats the time)$/.test(t) || /\bwhat time is it\b/.test(t))
     return `It's ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.`;
-  if (/^(what'?s|what is) (the date|today'?s date)( today)?$|^what day is (it|today)$|^what'?s today$|^what is today$/.test(t))
+  if (/^(what'?s|what is|whats) (the date|today'?s date|todays date)( today)?$|^what day is (it|today)$|^what'?s today$|^what is today$|^date$/.test(t))
     return `Today is ${new Date().toLocaleDateString([], { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}.`;
   if (/^what (year|month) is it$/.test(t)) return t.includes('year') ? `It's ${new Date().getFullYear()}.` : `It's ${new Date().toLocaleDateString([], { month: 'long' })}.`;
-  if (/^(what can you do|help|what are you|who made you|how do you work)$/.test(t))
-    return "I'm Pax, a little AI with my own neural network. I learn from what you tell me and from what I look up on the web, I do math (try \"what is 15% of 80\" or \"solve 2x + 3 = 11\"), and I convert units. Ask me anything, or teach me something!";
+  if (/^(tell me a joke|joke|say something funny|make me laugh)$/.test(t))
+    return pick(["Why did the computer go to the doctor? It had a virus!", "I'd tell you a joke about my neural network, but it's still training.", "Why was the math book sad? It had too many problems."]);
   return null;
+}
+// ---- when you tell Pax something (not a question): reply sensibly instead of babbling
+const LIKES = /^(i|we) (really )?(like|love|enjoy|hate|dislike|prefer|want|need|have|own|play|watch|made|built|live|work|go)\b/;
+function statementReply(text) {
+  const toks = tokenize(text).filter(w => /[a-z0-9']/.test(w));
+  if (!toks.length) return null;
+  const first = toks[0];
+  // something about the user: echo it back in Pax's words ("i like snow" → "you like snow")
+  if (first === 'i' || first === 'my' || first === "i'm" || first === 'we' || first === 'our') {
+    const said = detok(swapPerson(toks)).replace(/\.$/, '');
+    const related = relatedFact(toks);
+    const lead = pick(['Got it: ', 'Nice, ', 'Cool, ', 'Okay, ']);
+    return lead + said.charAt(0).toLowerCase() + said.slice(1) + '.' + (related ? ' ' + related : pick([' I\'ll remember that.', '', ' Thanks for telling me!']));
+  }
+  // something about Pax
+  if (first === 'you' || first === "you're" || first === 'your') return pick(["Thanks for telling me! I'll remember that.", "Noted! I'm always learning."]);
+  // a fact about the world
+  if (toks.length >= 3) return pick(["Got it, I learned that. Thanks!", "Interesting! I'll remember that.", "Thanks, I added that to what I know."]);
+  return pick(["Tell me more!", "Interesting. What else?", "Okay! Ask me a question, or teach me something."]);
+}
+// a short sentence Pax already knows that shares a word with what you said (starter words or what people taught it)
+function relatedFact(toks) {
+  const keys = toks.filter(w => w.length > 2 && !STOP.has(w) && !Q_SKIP.has(w) && !['like', 'love', 'have', 'really', 'want', 'need'].includes(w)).map(stem);
+  if (!keys.length) return null;
+  const hits = [];
+  for (const [str, src] of brain.sents) {
+    if (src === 'w' || src === 'i') continue;                 // keep it to simple, friendly sentences
+    const ws = str.split(' '); if (ws.length > 12) continue;
+    const st = new Set(ws.map(stem));
+    if (keys.some(k => st.has(k)) && str !== toks.join(' ')) hits.push(src === 'c' ? swapPerson(ws) : ws);
+  }
+  if (!hits.length) return null;
+  const s2 = detok(pick(hits));
+  return /^(you|your)\b/i.test(s2) ? null : s2;
 }
 function loadPaxName(fallback) {
   const key = 'pax_name:' + (mode === 'cloud' || mode === 'offline' ? (user && user.username) || 'acct' : 'guest');
@@ -776,11 +839,12 @@ async function respond(text, hooks = {}) {
     }
     const ws = answer(q);
     if (ws) return { text: detok(ws), ids: ws.map(w => brain.index[w] ?? -1) };
-    const g = generate(q);
-    const lines = ["Hmm, I don't know that yet. Teach me! ", "I'm not sure. ", "I don't know. Tell me about it? ", ''];
-    return { text: lines[Math.floor(Math.random() * lines.length)] + g.text, ids: [-1, -1, -1, ...g.ids] };
+    const offline = !webSearch || mode === 'offline' || !navigator.onLine;
+    return { text: offline ? "I don't know that one yet, and I can't look it up right now. Teach me the answer and I'll remember it!"
+                           : "I couldn't find a good answer to that. Try asking it a different way, or teach me the answer!", ids: [] };
   }
-  return generate(text);
+  // not a question: reply to what you told me
+  return { text: statementReply(text) || "Tell me more!", ids: [] };
 }
 
 function detok(ws) {
