@@ -1735,6 +1735,13 @@ function teachStarter(silent) {
   updateStats();
 }
 
+// ---- Pax speaker: send each reply to pax_bridge.py on this computer, which plays it on the ESP32 speaker.
+// If the bridge isn't running, nothing happens.
+function speakOut(text) {
+  if (!text) return;
+  fetch('http://localhost:5050/say', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: String(text) }).catch(() => {});
+}
+
 let busy = false, sendChain = Promise.resolve();
 async function send(text, files) {
   busy = true;
@@ -1759,6 +1766,7 @@ async function send(text, files) {
   const gen = await respond(seedText || '', { status, chat });
   $('messages').appendChild(thinking); // reply goes below any "searched the web" note
   await typeOut(thinking, gen);
+  speakOut(gen.text);
   persistMsg('pax', gen.text, null, chat);
   if (gen.learn) await gen.learn();   // train on what it just said / looked up
   busy = false; if (!document.activeElement || document.activeElement === document.body || document.activeElement === $('send')) $('input').focus();
