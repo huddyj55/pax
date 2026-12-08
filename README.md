@@ -1,8 +1,4 @@
-# Pax
-
-Pax is a small AI that runs in your browser. It has its own neural network that learns from what people teach it and from web searches. The network is drawn live behind the chat.
-
-## Setup
+# Pax: setup
 
 ## Server
 Pax is already connected to your Supabase project **pax** (`qndffjoyewpnatlrpwub`, US East). The tables and login functions are set up, and the project URL and public key are already in `index.html`. `supabase_setup.sql` is a record of the setup, in case you ever rebuild it on a new project.
@@ -23,6 +19,20 @@ Accounts use just a **username and password**, with no email. Usernames are 3-20
 - **Everything Pax looks up is learned.** Every web result it finds, up to 4 per search and about 3,000 characters each, trains the brain and is shared with every account.
 - **A copy of the brain is kept on your device.** If you open index.html with no internet while signed in, Pax starts from that copy and still answers with everything it knows, including what it found on the web before.
 - **Learning offline:** whatever you teach it offline is saved on the device. Within about 15 seconds of the internet coming back, it uploads to the shared brain. Chats you have while offline are kept on that device only.
+
+## Smarter answers
+- **Answers from several sources:** for a question, Pax picks the best 1–3 sentences across all the websites it read and skips repeats and ads. For specific questions ("how tall…", "when…", "how many…") it gives one short, direct answer that contains the number or date.
+- **"Tell me more"** gives the next best sentences on the last thing it looked up.
+- **Remembers its answers:** ask the same question again and it answers instantly, even offline.
+- **"What do you know about …"** lists what it has learned about a topic.
+- **Words** (free dictionary services, no key): "what does ephemeral mean?", "another word for happy", "what rhymes with cat?", "how do you spell definately?"
+
+## Timers, alarms, reminders and weather (like Alexa)
+- **Timers:** "set a timer for 5 minutes", "set a pizza timer for 12 minutes", "how much time is left?", "cancel all timers"
+- **Alarms:** "wake me up at 7:30 am", "set an alarm for 6 pm"
+- **Reminders:** "remind me in 10 minutes to check the oven", "remind me to call mom at 5 pm"
+- When one goes off, Pax beeps, says it out loud, shows a **Stop** button and posts a message. Timers are saved in your browser, so they survive a reload (keep the page open for them to ring).
+- **Weather** (from Open-Meteo, free, no key): "what's the weather?", "will it rain tomorrow?", "do I need a jacket?", "what's the weather this week?", "weather in Pittsburgh tomorrow". Set your city once with "my city is Pittsburgh, PA" (or allow location access).
 
 ## Math and small talk
 Pax works math out exactly, with no AI and no web search:
@@ -58,15 +68,15 @@ Image previews are saved with your chat history. The text read from each file is
 - **Replies:** Pax mixes the network's guesses with a simple memory of which words followed which. It's meant to be dumb, so expect fun nonsense until you've taught it a few thousand words.
 - **Saving:** the brain, your chats and your imported texts are saved to your username's account in Supabase. Guest mode saves only in that browser.
 
+## Voice chat
+- Click the 🎤 in the message box to ask one question out loud. Pax answers in text and says it out loud.
+- Click **🎙 Voice** for hands-free chat. Pax listens, answers out loud, then listens again. Say "stop" or click **End voice chat** to finish.
+- It needs Chrome, Edge or Safari, plus permission to use the microphone.
 
-## Pax on Alexa
-Say **"Alexa, open pax bot"** or **"Alexa, ask pax bot what is a black hole"**. Alexa sends what you said to the `pax-alexa` function on your server, which answers with the same shared brain (and the same code) as the web page, then Alexa reads the reply out loud. What you tell it through Alexa teaches the shared brain too.
-- `supabase/functions/pax-alexa/index.ts`: the Alexa function
-- `supabase/functions/pax-alexa/pax-core.js`: Pax's brain code, copied out of `index.html`. After changing the brain code in `index.html`, run `node supabase/functions/pax-alexa/make-core.mjs` and redeploy the function.
-- `supabase/functions/pax-alexa/interaction-model.json`: paste this into the Alexa developer console (Build → JSON Editor)
-- Secret `ALEXA_SKILL_ID`: your skill's ID. Requests from other skills are refused, and Pax only learns from Alexa once it's set.
-
-## Files in this repo
-- `index.html`: the whole app (one file)
-- `supabase_setup.sql`: a record of the database setup
-- `supabase/functions/pax-search/index.ts`: the web search server function
+## Smarter answers (v3)
+- It connects facts: "my dog is named Max" + "Max is 5 years old" → "how old is my dog?" → "Max is 5 years old."
+- It answers yes/no questions about what you told it: "is my dog named Bixby?" → "No. Your dog is named Max."
+- It solves word problems: "I had 10 balloons, 3 popped and I bought 5 more" → 10 − 3 + 5 = 12.
+- It does date math: days until Christmas or Thanksgiving, what day July 4 falls on, the date in 10 days or 100 days ago, and leap years.
+- If you ask about yourself and it doesn't know yet, it asks you to tell it instead of searching the web.
+- The logo has no white box behind it.
