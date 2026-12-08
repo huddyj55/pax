@@ -59,6 +59,13 @@ Image previews are saved with your chat history. The text read from each file is
 - **Saving:** the brain, your chats and your imported texts are saved to your username's account in Supabase. Guest mode saves only in that browser.
 
 
+## Pax on Alexa
+Say **"Alexa, open pax bot"** or **"Alexa, ask pax bot what is a black hole"**. Alexa sends what you said to the `pax-alexa` function on your server, which answers with the same shared brain (and the same code) as the web page, then Alexa reads the reply out loud. What you tell it through Alexa teaches the shared brain too.
+- `supabase/functions/pax-alexa/index.ts`: the Alexa function
+- `supabase/functions/pax-alexa/pax-core.js`: Pax's brain code, copied out of `index.html`. After changing the brain code in `index.html`, run `node supabase/functions/pax-alexa/make-core.mjs` and redeploy the function.
+- `supabase/functions/pax-alexa/interaction-model.json`: paste this into the Alexa developer console (Build → JSON Editor)
+- Secret `ALEXA_SKILL_ID`: your skill's ID. Requests from other skills are refused, and Pax only learns from Alexa once it's set.
+
 ## Files in this repo
 - `index.html`: the whole app (one file)
 - `supabase_setup.sql`: a record of the database setup
