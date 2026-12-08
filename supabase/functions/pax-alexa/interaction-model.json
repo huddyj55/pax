@@ -1,0 +1,51 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "pax bot",
+      "intents": [
+        {
+          "name": "ChatIntent",
+          "slots": [{ "name": "text", "type": "CATCH_ALL" }],
+          "samples": ["{text}"]
+        },
+        { "name": "AMAZON.CancelIntent", "samples": [] },
+        { "name": "AMAZON.HelpIntent", "samples": [] },
+        { "name": "AMAZON.StopIntent", "samples": [] },
+        { "name": "AMAZON.NavigateHomeIntent", "samples": [] },
+        { "name": "AMAZON.FallbackIntent", "samples": [] }
+      ],
+      "types": [
+        {
+          "name": "CATCH_ALL",
+          "values": [
+            { "name": { "value": "what is a black hole" } },
+            { "name": { "value": "who invented the light bulb" } },
+            { "name": { "value": "how tall is mount everest" } },
+            { "name": { "value": "what is seven times eight" } },
+            { "name": { "value": "convert ten miles to kilometers" } },
+            { "name": { "value": "what time is it" } },
+            { "name": { "value": "my name is kenji" } },
+            { "name": { "value": "what is my name" } },
+            { "name": { "value": "my dog is called bixby" } },
+            { "name": { "value": "what is my dog called" } },
+            { "name": { "value": "i like building robots" } },
+            { "name": { "value": "tell me about the moon" } },
+            { "name": { "value": "where is pennsylvania" } },
+            { "name": { "value": "why is the sky blue" } },
+            { "name": { "value": "hello" } },
+            { "name": { "value": "how are you" } },
+            { "name": { "value": "thank you" } },
+            { "name": { "value": "look up the tallest building in the world" } },
+            { "name": { "value": "the esp thirty two has wifi" } },
+            { "name": { "value": "solve two x plus three equals eleven" } },
+            { "name": { "value": "what is the square root of one hundred forty four" } },
+            { "name": { "value": "when was the first car made" } },
+            { "name": { "value": "do you know what a three d printer is" } },
+            { "name": { "value": "my favorite color is blue" } },
+            { "name": { "value": "what is fifteen percent of eighty" } }
+          ]
+        }
+      ]
+    }
+  }
+}
