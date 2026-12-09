@@ -86,3 +86,16 @@ Image previews are saved with your chat history. The text read from each file is
 - The server builds it with the `pax-study` edge function and stores it in the `pax_knowledge` table. A `pg_cron` job reads the articles in batches.
 - The first time Pax opens, it downloads the library and keeps it on the device, so it can answer from it instantly, even offline. It only searches the web for things the library doesn't cover, or for news, "current" questions and prices.
 - When nobody is chatting, Pax studies the library a few sentences at a time and trains its neural network on them. The 📚 chip shows how much it has studied, and the progress is saved in the shared brain.
+
+## 🥽 HUD / VR (Iron Man mode)
+- Click **🥽 HUD** at the top. In the Meta Quest browser the button says **🥽 Enter VR**. It opens mixed reality, so you still see your room through passthrough, with floating widgets:
+  - **Pax // Comms** (the chat), **Neural net** (the live network), **Learning log** and **Status** (time, timers, library).
+- **Dock buttons:**
+  - 🎤 **Talk**: hands-free voice chat. You can also press **A** on the controller.
+  - ⌨ **Type**: opens the Quest keyboard.
+  - ⛑ **Helmet / 🏠 Room**: in Helmet mode the widgets follow your head; in Room mode they stay where you put them.
+  - ▦ **Widgets**: show or hide each widget, or reset the layout.
+  - ✕ **Exit**
+- **Moving widgets:** point and hold the trigger (or pinch with your hand) to grab one and move it. The thumbstick pushes it nearer or farther. Pax remembers your layout.
+- **On a phone, tablet or laptop**, Pax shows your camera behind the widgets, so you see through it like a helmet visor. Use 📷 **Camera** to turn it on or off. Drag to look around, drag widgets to move them, and press Esc to leave.
+- **Pax's own ears:** browsers without speech recognition (like the Quest browser) use a small Whisper speech-to-text model that runs on the device. It's a one-time download of about 40 MB.
