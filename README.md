@@ -80,3 +80,9 @@ Image previews are saved with your chat history. The text read from each file is
 - It does date math: days until Christmas or Thanksgiving, what day July 4 falls on, the date in 10 days or 100 days ago, and leap years.
 - If you ask about yourself and it doesn't know yet, it asks you to tell it instead of searching the web.
 - The logo has no white box behind it.
+
+## Pax's library (training)
+- Pax has a library: the start of about 10,000 of Wikipedia's most important ("vital") articles. It uses Simple English Wikipedia where it can, plus the normal English Wikipedia.
+- The server builds it with the `pax-study` edge function and stores it in the `pax_knowledge` table. A `pg_cron` job reads the articles in batches.
+- The first time Pax opens, it downloads the library and keeps it on the device, so it can answer from it instantly, even offline. It only searches the web for things the library doesn't cover, or for news, "current" questions and prices.
+- When nobody is chatting, Pax studies the library a few sentences at a time and trains its neural network on them. The 📚 chip shows how much it has studied, and the progress is saved in the shared brain.

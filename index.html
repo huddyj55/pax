@@ -278,6 +278,7 @@
       <span class="chip"><b id="stVocab">0</b> words known</span>
       <span class="chip"><b id="stSteps">0</b> training steps</span>
       <span class="chip">loss <b id="stLoss">—</b></span>
+      <span class="chip" id="libChip" style="display:none" title="Pax's library: the start of the most important Wikipedia articles, saved on this device. The second number is how much of it Pax has studied.">📚 <b id="stLib">0</b></span>
       <span class="chip" id="stSave" style="display:none">not saved</span>
     </div>
     <div class="actions">
@@ -403,7 +404,7 @@ class Brain {
     this.index = {};
     if (d && d.v === 1) {
       Object.assign(this, { vocab: d.vocab, counts: d.counts, E: d.E, W1: d.W1, b1: d.b1, W2: d.W2, b2: d.b2,
-        tri: d.tri || {}, bi: d.bi || {}, steps: d.steps || 0, loss: d.loss ?? null, wordsSeen: d.wordsSeen || 0, starter: !!d.starter, sents: d.sents || [], caps: d.caps || {}, qa: d.qa || [] });
+        tri: d.tri || {}, bi: d.bi || {}, steps: d.steps || 0, loss: d.loss ?? null, wordsSeen: d.wordsSeen || 0, starter: !!d.starter, sents: d.sents || [], caps: d.caps || {}, qa: d.qa || [], studied: d.studied || 0 });
     } else {
       this.vocab = []; this.counts = []; this.E = []; this.W2 = []; this.b2 = [];
       HID = START_HID;
@@ -483,7 +484,7 @@ class Brain {
   serialize() {
     const r = a => a.map(v => Math.round(v * 1e3) / 1e3);
     return { v: 1, vocab: this.vocab, counts: this.counts, E: this.E.map(r), W1: this.W1.map(r), b1: r(this.b1),
-      W2: this.W2.map(r), b2: r(this.b2), tri: this.tri, bi: this.bi, steps: this.steps, loss: this.loss, wordsSeen: this.wordsSeen, starter: !!this.starter, sents: this.sents, caps: this.caps || {}, qa: (this.qa || []).slice(-2000) };
+      W2: this.W2.map(r), b2: r(this.b2), tri: this.tri, bi: this.bi, steps: this.steps, loss: this.loss, wordsSeen: this.wordsSeen, starter: !!this.starter, sents: this.sents, caps: this.caps || {}, qa: (this.qa || []).slice(-2000), studied: this.studied || 0 };
   }
 }
 
@@ -1193,6 +1194,119 @@ function knowAbout(topic) {
   for (const h of hits) { const t = detok(h.ws); if (seen.some(x => similar(x, h.ws.join(' ')) > 0.6)) continue; seen.push(h.ws.join(' ')); lines.push(t); if (lines.length >= 5) break; }
   return lines;
 }
+// ================= Pax's library: the opening of ~10,000 important Wikipedia articles =================
+// kept on this device, so Pax can answer from it instantly, even offline
+const LIB = { arts: [], S: [], post: new Map(), titles: new Map(), upto: 0, seen: new Set() };
+const LIB_ABBR = /\b(?:St|Dr|Mr|Mrs|Ms|Jr|Sr|Mt|No|vs|c|ca|approx|U\.S|U\.K|e\.g|i\.e|etc|[A-Z])\.$/;
+function libSplit(body) {
+  const out = []; let cur = '';
+  for (const piece of body.split(/\n+|(?<=[.!?])\s+(?=[A-Z0-9"“])/)) {
+    cur = cur ? cur + ' ' + piece : piece;
+    if (LIB_ABBR.test(cur)) continue;
+    if (cur.trim()) out.push(cur.trim()); cur = '';
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
+const libKey = t => tokenize(t.replace(/\s*\([^)]*\)\s*$/, '')).filter(w => /[a-z0-9]/.test(w) && !/^(the|a|an|of)$/.test(w)).map(stem).join(' ');
+function libAdd(rows) {
+  let added = 0;
+  for (const [id, title, body] of rows) {
+    if (id > LIB.upto) LIB.upto = id;
+    if (LIB.seen.has(title)) continue;
+    LIB.seen.add(title);
+    const a = LIB.arts.length, sents = libSplit(body);
+    LIB.arts.push({ title, first: LIB.S.length, n: sents.length });
+    let name = title.replace(/\s*\([^)]*\)\s*$/, '');
+    if (sents[0] && sents[0].startsWith('The ' + name)) name = 'The ' + name;
+    const nameToks = tokenize(name).filter(w => /[a-z0-9]/.test(w));
+    sents.forEach((x, k) => {
+      // "It is about 8,848 metres high." → "Mount Everest is about 8,848 metres high."
+      if (k > 0 && name.split(' ').length <= 4) {
+        if (/^(It|He|She) (is|was|has|had|won|lies|became|served|led|wrote|made|lived|died|can|does|did|flows|orbits|covers|contains|consists|includes|grew|moved|worked)\b/.test(x)) x = name + x.slice(x.indexOf(' '));
+        else if (/^Its /.test(x)) x = name + (/s$/.test(name) ? "' " : "'s ") + x.slice(4);
+      }
+      // every sentence of an article is about its subject, even when it doesn't say the name
+      let toks = tokenize(x);
+      const st0 = new Set(toks);
+      const extra = nameToks.filter(w => !st0.has(w));
+      const si = LIB.S.length;
+      toks = toks.concat(extra);
+      LIB.S.push([toks.join(' '), 'k', x, a, k]);   // (the name words are added at the end, for matching only)
+      for (const w of new Set(toks)) {
+        if (!/[a-z0-9]/.test(w) || Q_SKIP.has(w) || STOP.has(w)) continue;
+        const st = stem(w); let l = LIB.post.get(st); if (!l) LIB.post.set(st, l = []); l.push(si);
+      }
+    });
+    const key = libKey(title);
+    if (key && !LIB.titles.has(key)) LIB.titles.set(key, a);
+    added++;
+  }
+  return added;
+}
+// which library article is the question about? ("how tall is mount everest" → Mount Everest)
+function libTopic(q) {
+  const ws = tokenize(q).filter(w => /[a-z0-9]/.test(w) && !/^(the|a|an|of)$/.test(w)).map(stem);
+  for (let n = Math.min(6, ws.length); n >= 1; n--)
+    for (let i = 0; i + n <= ws.length; i++) {
+      const key = ws.slice(i, i + n).join(' ');
+      if (n === 1 && (Q_SKIP.has(key) || STOP.has(key) || key.length < 3)) continue;
+      if (LIB.titles.has(key)) return { a: LIB.titles.get(key), key };
+    }
+  return null;
+}
+function libArticleSents(a) { const A = LIB.arts[a]; return LIB.S.slice(A.first, A.first + A.n); }
+function libraryAnswer(q) {
+  if (!LIB.arts.length) return null;
+  const qt = tokenize(q);
+  const qw = [...new Set(qt.filter(w => /[a-z0-9]/.test(w) && !Q_SKIP.has(w)).map(stem))];
+  if (!qw.length) return null;
+  const topic = libTopic(q);
+  const tw = topic ? new Set(topic.key.split(' ')) : new Set();
+  const rest = qw.filter(w => !tw.has(w));
+  const general = /^(what|whats|what's|who|whos|who's|tell|explain|describe|define)$/.test(qt[0]) || /\b(tell me about|what is|what are|who is|who was|who were)\b/.test(q.toLowerCase());
+  // "what is an axolotl?" / "who was albert einstein?" → the start of that article
+  if (topic && !rest.length && general) {
+    const S = libArticleSents(topic.a);
+    let text = S[0][2], k = 1;
+    if (text.length < 140 && S[1]) { text += ' ' + S[1][2]; k = 2; }
+    return { text, more: S.slice(k).map(x => x[2]), title: LIB.arts[topic.a].title };
+  }
+  const specific = qtypeBonus(qt, 'x 2020 1 in is a because by') > 0 && !general;
+  // a question about one article's subject: answer from that article if it can
+  if (topic) {
+    const sum = summarize(q, libArticleSents(topic.a));
+    if (sum) {
+      const got = new Set(tokenize(sum.text).map(stem));
+      const cov = rest.length ? rest.filter(w => got.has(w)).length / rest.length : 1;
+      if ((specific && qtypeBonus(qt, sum.text.toLowerCase()) > 0) || (!specific && cov >= 0.5))
+        return { text: sum.text, more: sum.more, title: LIB.arts[topic.a].title };
+    }
+  }
+  // otherwise: score articles by the question's words, then pick the best sentences
+  const N = LIB.S.length, artSc = new Map();
+  for (const w of qw) {
+    const l = LIB.post.get(w); if (!l || l.length > N * 0.08) continue;     // skip words that are everywhere
+    const idf = Math.log(1 + N / l.length);
+    const perArt = new Set();
+    for (const si of l) { const a = LIB.S[si][3]; if (perArt.has(a)) continue; perArt.add(a); artSc.set(a, (artSc.get(a) || 0) + idf); }
+  }
+  if (topic) artSc.set(topic.a, (artSc.get(topic.a) || 0) + 50);
+  for (const [a, sc] of artSc) { const tk = libKey(LIB.arts[a].title).split(' '); if (tk.every(w => qw.includes(w))) artSc.set(a, sc + 8); }
+  const top = [...artSc].sort((x, y) => y[1] - x[1]).slice(0, 8).map(x => x[0]);
+  if (!top.length) return null;
+  const cand = [];
+  for (const a of top) for (const x of libArticleSents(a)) cand.push(x);
+  const sum = summarize(q, cand);
+  if (!sum) return null;
+  // only answer if the answer really covers the question (otherwise let Pax look it up)
+  const got = new Set(tokenize(sum.text).map(stem));
+  const need = topic ? rest : qw;
+  const cov = need.length ? need.filter(w => got.has(w)).length / need.length : 1;
+  if (cov < (topic ? 0.5 : 0.75) || (specific && qtypeBonus(qt, sum.text.toLowerCase()) <= 0)) return null;
+  const first = cand.find(x => sum.text.startsWith(x[2]));
+  return { text: sum.text, more: sum.more, title: first ? LIB.arts[first[3]].title : '' };
+}
 async function respond(text, hooks = {}) {
   // 0) Alexa-style skills
   if (typeof paxTools === 'function') { const r = await paxTools(text, hooks); if (r) return r; }
@@ -1216,6 +1330,8 @@ async function respond(text, hooks = {}) {
   if (ka) {
     const lines = knowAbout(ka[1]);
     if (lines) return { text: `Here's what I know about ${ka[1]}: ` + lines.join(' '), ids: [] };
+    const tp = libTopic(ka[1]);
+    if (tp) { const S = libArticleSents(tp.a); PAX_CTX.more = S.slice(3).map(x => x[2]); return { text: S.slice(0, 3).map(x => x[2]).join(' '), ids: [] }; }
   }
   // 4) small talk
   const st = smallTalk(text);
@@ -1256,6 +1372,16 @@ async function respond(text, hooks = {}) {
           .map(([str, src]) => [str, src, detok(src === 'c' ? swapPerson(str.split(' ')) : str.split(' '))]);
         const sum = cand.length ? summarize(q, cand) : null;
         if (sum && (cand.length >= 2 || qw.length >= 2)) { PAX_CTX.more = sum.more.slice(); return { text: sum.text, ids: [] }; }
+      }
+    }
+    // Pax's library (works offline too)
+    const wantsNews = /\b(current|currently|now|today|tonight|latest|newest|this (week|month|year)|recent|recently|news|right now|score|price|cost)\b/i.test(q) && webSearch && navigator.onLine && mode !== 'offline';
+    if (!forced && !wantsNews) {
+      const la = libraryAnswer(q);
+      if (la) {
+        PAX_CTX.more = la.more.slice();
+        if (hooks.note && la.title) hooks.note(`📚 From Pax's library: ${la.title}`);
+        return { text: la.text, ids: [] };
       }
     }
     // everything else: 1) look it up  2) answer from what it found  3) THEN train on it (after the reply)
@@ -1571,7 +1697,7 @@ function updateShown(t) {
   }
 }
 
-let acc = 0, lastLog = 0, dirty = false, lastSave = 0;
+let acc = 0, lastLog = 0, dirty = false, lastSave = 0, studyOnly = false;
 function trainTick() {
   if (queue.i >= queue.items.length) return;
   const remaining = queue.items.length - queue.i;
@@ -1592,8 +1718,8 @@ function trainTick() {
   dirty = true;
   if (queue.i >= queue.items.length) {
     queue.items = []; queue.i = 0; queue.total = 0; queue.done = 0; acc = 0;
-    scheduleSave(800); notifyIdle();
-  } else if (performance.now() - lastSave > 20000) { scheduleSave(0); }
+    scheduleSave(studyOnly ? 180000 : 800); notifyIdle(); studyOnly = false;
+  } else if (performance.now() - lastSave > (studyOnly ? 180000 : 20000)) { scheduleSave(0); }
   updateStats();
 }
 function spawnParticle(r, t) {
@@ -2104,6 +2230,10 @@ function teachStarter(silent) {
 let busy = false, sendChain = Promise.resolve();
 async function send(text, files) {
   busy = true;
+  if (studyOnly && queue.i < queue.items.length) {   // you come first: pause studying right away
+    queue.items = []; queue.i = 0; queue.total = 0; queue.done = 0; studyOnly = false;
+    brain.studied = Math.max(0, (brain.studied || 0) - 4);
+  }
   const chat = curChat;
   const atts = [];
   for (const f of files) atts.push(isImage(f) ? { type: 'image', name: f.name, src: await makeThumb(f).catch(() => null) } : { type: 'file', name: f.name });
@@ -2123,7 +2253,7 @@ async function send(text, files) {
   const isCommand = /\b(timers?|alarms?|remind me|wake me|weather|forecast|countdown|rhymes? with|synonyms?|another word for|define|definition|spell|spelled|tell me more|what do you know about)\b/i.test(text) || (ringing && /^\s*(stop|ok|okay)\b/i.test(text));
   if (text && !isCommand && !/^\s*(\/search|search( the web)?( for)?|look up|google)\s+/i.test(text)) await teach(text, 'chat');
   status(''); await waitIdle(5000);
-  const gen = await respond(seedText || '', { status, chat });
+  const gen = await respond(seedText || '', { status, chat, note: t => addMsg('note', t) });
   $('messages').appendChild(thinking); // reply goes below any "searched the web" note
   await typeOut(thinking, gen);
   persistMsg('pax', gen.text, null, chat);
@@ -2548,6 +2678,57 @@ paxTools = async (text, hooks) => {
 };
 renderTimers();
 
+// ================= Pax's library: download once, keep on this device, study it slowly =================
+function updateLibChip() {
+  if (!LIB.arts.length) return;
+  $('libChip').style.display = '';
+  const pct = Math.min(100, Math.floor(((brain && brain.studied) || 0) / Math.max(1, LIB.S.length) * 100));
+  $('stLib').textContent = `${LIB.arts.length.toLocaleString()} articles · ${pct}% studied`;
+}
+async function loadLibrary() {
+  try {
+    const c = await idb.get('lib:pack');
+    if (c && c.rows) { libAdd(c.rows); updateLibChip(); }
+    if (!sb || !navigator.onLine) return;
+    const rows = (c && c.rows) || [];
+    let gotNew = 0;
+    for (let page = 0; page < 40; page++) {
+      const { data, error } = await rpc('pax_knowledge_pack', { p_after: LIB.upto });
+      if (error || !data || !data.length) break;
+      const fresh = data.map(r => [r.id, r.title, r.body]);
+      rows.push(...fresh); gotNew += libAdd(fresh); updateLibChip();
+      if (data.length < 1500) break;
+      await new Promise(r => setTimeout(r, 50));
+    }
+    if (gotNew) { await idb.set('lib:pack', { rows, at: Date.now() }); if (!c) toast(`📚 Pax downloaded its library: ${LIB.arts.length.toLocaleString()} articles`); }
+  } catch (e) { console.error('library', e); }
+}
+// studying: when Pax isn't busy, it trains its network on a few library sentences at a time
+function studyText(text) {
+  const pairs = [];
+  for (const sn of sentences(text)) {
+    const ids = [0, 0];
+    for (const w of sn) { const id = brain.id(w, brain.vocab.length < 4000); ids.push(id); if (id > 2) brain.counts[id]++; }
+    ids.push(1);
+    for (let i = 2; i < ids.length; i++) if (ids[i] !== 2 || Math.random() < 0.1) pairs.push([ids[i - 2], ids[i - 1], ids[i]]);
+  }
+  const want = brain.targetNeurons();
+  if (want > HID) { const before = HID; brain.grow(want - HID); onGrow(before, HID); }
+  return pairs;
+}
+setInterval(() => {
+  if (!mode || busy || !LIB.S.length || queue.i < queue.items.length || document.hidden) return;
+  const k = brain.studied || 0;
+  if (k >= LIB.S.length) return;
+  const batch = [];
+  for (let i = k; i < Math.min(k + 4, LIB.S.length); i++) batch.push(...studyText(LIB.S[i][2]));
+  for (let n = 0; n < Math.min(20, batch.length); n++) { const r = replayPair(); if (r) batch.push(r); }   // keep old memories fresh
+  shuffle(batch);
+  queue.items.push(...batch); queue.total += batch.length;
+  brain.studied = Math.min(LIB.S.length, k + 4); studyOnly = true; dirty = true;
+  updateLibChip();
+}, 1500);
+
 // ================= voice chat: talk to Pax and hear it answer =================
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec = null, listening = false, voiceMode = false, voiceVoice = null, spokeLast = false;
@@ -2881,6 +3062,7 @@ addEventListener('beforeunload', () => { if (dirty) saveBrain(); });
   document.body.classList.toggle('logOpen', logOpen); layout();
   emptyState(); renderChatList(); updateStats(); requestAnimationFrame(draw);
   initPublishedPage();
+  loadLibrary();
   if (sb) {
     try { token = localStorage.getItem('pax_token'); } catch (e) {}
     if (token) return startCloud();
