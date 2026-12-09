@@ -99,3 +99,10 @@ Image previews are saved with your chat history. The text read from each file is
 - **Moving widgets:** point and hold the trigger (or pinch with your hand) to grab one and move it. The thumbstick pushes it nearer or farther. Pax remembers your layout.
 - **On a phone, tablet or laptop**, Pax shows your camera behind the widgets, so you see through it like a helmet visor. Use 📷 **Camera** to turn it on or off. Drag to look around, drag widgets to move them, and press Esc to leave.
 - **Pax's own ears:** browsers without speech recognition (like the Quest browser) use a small Whisper speech-to-text model that runs on the device. It's a one-time download of about 40 MB.
+
+## ⚙️ Settings & cloud mode
+- **⚙️ Settings** sits above **+ New chat**. It holds the brain stats, the tools (learning log, HUD, voice chat, import text), your account, and the run options.
+- **Where Pax runs:**
+  - **💻 On this device:** the normal mode. Works offline.
+  - **☁️ In the cloud:** the `pax-cloud` edge function runs Pax's brain on the server. It loads the same model code as the site, the shared brain and the library. It answers, trains on what you say and on what it looks up, pulls in lessons from other accounts, and saves the shared brain every couple of minutes. Your device doesn't train, doesn't study, and doesn't download the library. Timers, alarms, weather and voice still run on the device. Cloud mode needs an account, and if the cloud doesn't answer, Pax answers on the device.
+- **Animate the neural network:** turn this off to save battery.
