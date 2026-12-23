@@ -1037,7 +1037,6 @@ function smallTalk(text) {
   if (new RegExp('^' + HOW + TAIL + '$').test(t))
     return pick([`I'm doing great${nm}! I know ${words} words now. How are you?`, "I'm good, thanks! Always learning. How about you?"]);
   if (/^(i'?m|i am|im) (good|great|fine|ok|okay|alright|well|awesome|amazing|doing good|doing great|doing well|doing fine|not bad|pretty good)( too| thanks| thank you)*$/.test(t)) return pick(["Glad to hear it! What do you want to talk about?", "Nice! Ask me anything, or teach me something."]);
-  if (/^(i'?m|i am|im) (sad|tired|bored|not good|not great|bad|upset|stressed|sick)$/.test(t)) return pick(["Sorry to hear that. Want to talk about it, or ask me something fun?", "That's rough. I'm here if you want to chat."]);
   if (/^(thanks|thank you|thx|ty|thank u|tysm|thanks a lot|thank you so much)( pax| so much| a lot| buddy)*$/.test(t)) return pick(["You're welcome!", "Anytime!", "Happy to help!"]);
   if (/^(bye|goodbye|good bye|see you|see ya|cya|later|good night|goodnight|gn|night)( pax| later| soon| tomorrow)*$/.test(t)) return pick([`Bye${nm}! Come back and teach me more.`, `See you later${nm}!`]);
   if (/^(ok|okay|k|kk|alright|sure|cool|nice|great|awesome|neat|sweet|got it|i see|oh|ohh|ah|hmm+|wow)$/.test(t)) return pick(["Cool! What else do you want to know?", "Okay! Ask me anything.", "Nice. What should we talk about next?"]);
@@ -1065,29 +1064,195 @@ function rememberStatementTopic(text) {
 }
 // ---- when you tell Pax something (not a question): reply sensibly instead of babbling
 const LIKES = /^(i|we) (really )?(like|love|enjoy|hate|dislike|prefer|want|need|have|own|play|watch|made|built|live|work|go)\b/;
+// ================= conversation: react like a friend, ask back, never just repeat you =================
+const PAX_FAVS = {
+  food: 'pizza with extra cheese', color: 'blue, like my face', colour: 'blue, like my face', game: 'Minecraft', 'video game': 'Minecraft',
+  animal: 'dogs', pet: 'a dog', movie: 'WALL-E, because the main character is a little robot', show: 'anything about space',
+  song: 'anything with a good beat', music: 'video game music', band: "I don't have one yet", book: 'the dictionary (I know, nerdy)',
+  sport: 'soccer', subject: 'science', number: '42', season: 'winter, because of the snow', drink: 'hot chocolate', snack: 'cookies',
+  holiday: 'Christmas', place: 'the library, it has so many words', planet: 'Earth', dinosaur: 'Tyrannosaurus', fruit: 'apples', dessert: 'ice cream', candy: 'gummy bears',
+};
+const CATS = [
+  ['food', /\b(pizza|burgers?|tacos?|pasta|spaghetti|ice cream|chocolate|sushi|candy|cake|cookies?|fries|chicken|steak|soup|sandwich(es)?|pancakes?|waffles?|cereal|apples?|bananas?|fruit|snacks?|food|breakfast|lunch|dinner|bacon|cheese|donuts?|nachos|hot dogs?|ramen|noodles|rice|salad)\b/],
+  ['game', /\b(minecraft|fortnite|roblox|games?|video games?|gaming|mario|zelda|pokemon|xbox|playstation|ps5|switch|nintendo|call of duty|gta|among us)\b/],
+  ['sport', /\b(soccer|football|basketball|baseball|hockey|tennis|golf|swimming|running|skiing|snowboarding|skateboarding|biking|sports?)\b/],
+  ['music', /\b(music|songs?|singing|guitar|piano|drums|rap|rock|pop|band)\b/],
+  ['movie', /\b(movies?|films?|shows?|tv|netflix|youtube|anime|cartoons?)\b/],
+  ['build', /\b(robots?|coding|code|programming|computers?|3d print(ing)?|printers?|arduino|electronics|lego|building|making)\b/],
+  ['animal', /\b(dogs?|cats?|puppies|puppy|kittens?|horses?|birds?|fish|hamsters?|rabbits?|bunnies|bunny|turtles?|snakes?|lizards?|animals?|sharks?|dinosaurs?|ducks?)\b/],
+  ['outside', /\b(snow|rain|sun|beach|hiking|camping|fishing|park|outside|nature|trees|mountains?)\b/],
+];
+const FOLLOW = {
+  food: ["What's your favorite kind?", 'Do you like making it yourself?', 'What do you usually get with it?'],
+  game: ['What do you like doing most in it?', 'Do you play with friends?', "What's the best thing you've done in it?"],
+  animal: ['Do you have one?', "What's your favorite kind?", 'What do you like most about them?'],
+  sport: ['Do you play on a team?', 'How long have you been doing it?', 'Do you have a favorite team?'],
+  music: ['Who do you like listening to?', 'Do you play anything yourself?'],
+  movie: ['What have you watched lately?', "What's the best one you've seen?"],
+  build: ['What are you building right now?', 'How does it work?', "What's the hardest part?"],
+  outside: ['Do you get out there a lot?', "What's the best part?"],
+  other: ['What do you like most about it?', 'How did you get into it?', 'Tell me more about it!'],
+};
+const ASKFAV = { food: 'favorite food', game: 'favorite game', animal: 'favorite animal', sport: 'favorite sport', music: 'favorite music', movie: 'favorite movie', outside: 'favorite thing to do outside' };
+let lastPick = '';
+function pick2(a) { const opts = a.filter(x => x !== lastPick); const r = pick(opts.length ? opts : a); lastPick = r; return r; }
+const catOf = s => { for (const [c, re] of CATS) if (re.test(s)) return c; return 'other'; };
+const cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
+const cleanThing = s => s.replace(/\b(a lot|so much|very much|really|too|a bunch|lots)\b/g, '').replace(/[.!?]+$/, '').replace(/^(the|a|an|some|my|to)\s+/, '').trim();
+// one short sentence Pax knows about a thing (from its library), so it can react with something real
+function factAbout(thing) {
+  if (!thing || thing.length > 40) return null;
+  const tp = libTopic(thing);
+  if (!tp) return null;
+  const S = libArticleSents(tp.a);
+  const s0 = S[0] && S[0][2];
+  if (!s0 || s0.length > 170) return null;
+  return s0;
+}
+function pendingTalk(text) {
+  const t = text.toLowerCase().replace(/[’`]/g, "'").replace(/[^a-z0-9' ?]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const q = t.replace(/\?$/, '').trim();
+  if (!q) return null;
+  // you answered a question Pax asked you ("what's your favorite topping?" → "pepperoni")
+  const P = PAX_CTX.pending;
+  if (!P) return null;
+  // a new statement about yourself isn't an answer to Pax's question
+  if (/^(i|i'm|im|i am|my|we|our|you|you're|your)\b/.test(q) && !(P.fact && /^(i like|i love|my favorite|it'?s|i think)\b/.test(q)) || q.split(' ').length > 8) { if (P.kind === 'chat') PAX_CTX.pending = null; return null; }
+  if (P && Date.now() - P.at < 5 * 60e3 && !/\?$/.test(t) && q.split(' ').length <= 6 && !/^(i don'?t know|idk|not sure|no|nope|nah|nothing|none)$/.test(q)) {
+    PAX_CTX.pending = null;
+    const ans = cleanThing(q.replace(/^(my favorite (\w+ )?is|it'?s|it is|i like|i love|probably|definitely|maybe)\s+/, ''));
+    if (ans && P.fact) {
+      try { ingest(P.fact.replace('{}', ans) + '.', 4, 'c'); } catch (e) {}
+      const mine = P.cat && PAX_FAVS[P.cat] && ans.includes(PAX_FAVS[P.cat].split(/[ ,]/)[0].toLowerCase());
+      return pick2([`${cap1(ans)}! ${mine ? 'Same as me!' : 'Good choice.'} I'll remember that.`, `Ooh, ${ans}. Nice! I'll remember that's your ${P.label}.`]);
+    }
+  }
+  if (P && /^(i don'?t know|idk|not sure|nothing|none)$/.test(q)) { PAX_CTX.pending = null; return pick2(["That's okay! Tell me whenever you think of one.", 'No worries!']); }
+  // you answered one of Pax's follow-up questions
+  if (P && P.kind === 'chat' && Date.now() - P.at < 5 * 60e3 && !/\?$/.test(t) && !/^(what|who|where|when|why|how|can|could|is|are|do|does|did|will|tell|set|search)\b/.test(q)) {
+    PAX_CTX.pending = null;
+    if (/^(yes|yeah|yep|yup|ya|sure|definitely|of course|totally|kind of|kinda|sometimes)\b/.test(q)) return pick2(['Awesome!', "That's great!", 'Nice!']) + ' ' + pick2(['What else do you like?', 'Anything else you want to tell me?', 'Want to ask me something?']);
+    if (/^(no|nope|nah|not really|never)\b/.test(q)) return pick2(['Fair enough!', 'That\'s okay!']) + ' ' + pick2(['What do you like instead?', 'What else is going on?']);
+    if (q.split(' ').length <= 10) return pick2(['That sounds awesome!', 'Nice! Thanks for telling me.', 'Cool! I\'ll remember that.', 'Oh nice!']);
+  }
+  return null;
+}
+function chatTalk(text) {
+  const t = text.toLowerCase().replace(/[’`]/g, "'").replace(/[^a-z0-9' ?]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const q = t.replace(/\?$/, '').trim();
+  if (!q) return null;
+  let m;
+  // little replies
+  if (/^(i don'?t know|idk|dunno|not sure|i'?m not sure|no idea)$/.test(q)) return pick2(["No worries! Want to ask me something, or teach me something new?", "That's okay! Ask me anything you're curious about."]);
+  if (/^(that'?s|thats|this is|that is|it'?s|its|so) (so |really |very )?(funny|hilarious)$|^(haha|lol)+ (that'?s|thats) funny$/.test(q)) return pick2(['😄 Glad you liked it!', "Ha! I've got more where that came from. Want another joke?"]);
+  if (/^(that'?s|thats|that is|it'?s|its|so|very|super) (so |really |very |pretty )?(cool|awesome|amazing|interesting|neat|great|nice|sick|epic|fun)$/.test(q)) return pick2(['Right?!', 'I think so too!', 'Pretty cool, huh?']);
+  if (/^(that'?s|thats|that is) (sad|bad|terrible|awful|too bad|unfortunate)$/.test(q)) return pick2(['Yeah, that is a bummer.', 'Aw, I agree.']);
+  if (/^(why|why not|how so|really|for real|seriously|are you sure)$/.test(q)) return pick2(["Good question! Can you tell me a bit more about what you mean?", "Hmm, I'm not totally sure. What made you wonder?"]);
+  if (/^(what|huh|what do you mean|wdym)$/.test(q)) return 'Sorry, I might have said that in a confusing way. Ask me again in different words?';
+  // questions about Pax itself
+  if (/^(what are you doing|what r u doing|wyd|what are you up to|whatcha doing)$/.test(q)) return pick2(['Just chatting with you and learning new words!', `Studying my library! I know ${(brain.vocab.length - SPECIAL.length).toLocaleString()} words now.`]);
+  if (/^how old are you$/.test(q)) return "I was made in November 2026, so I'm brand new!";
+  if (/^(are you (happy|sad|ok|okay|alive|smart|real|human|a person|a robot|an ai))$/.test(q)) {
+    const w = q.split(' ').pop();
+    return { happy: "Yep! Learning makes me happy.", sad: "Nope, I'm doing great!", ok: "I'm great, thanks for asking!", okay: "I'm great, thanks for asking!", alive: "Not like you are, but my neural network is always changing!", smart: "I'm getting smarter every day. I learn from everything people teach me!", real: "I'm a real AI, just not a person!", human: "Nope, I'm an AI. But I like talking to humans!", person: "Nope, I'm an AI.", robot: "Kind of! I'm an AI that lives in your browser and on a server.", ai: "Yep! I'm Pax, a little AI with my own neural network." }[w] || null;
+  }
+  if ((m = q.match(/^(?:what(?:'?s| is) your|whats your|do you have a) fav(?:ou?rite|e)? (.+)$/))) {
+    const k = m[1].replace(/s$/, '');
+    const f = PAX_FAVS[k] || PAX_FAVS[m[1]];
+    PAX_CTX.pending = { fact: `my favorite ${k} is {}`, label: `favorite ${k}`, cat: k, at: Date.now() };
+    return f ? `My favorite ${k} is ${f}! What's yours?` : `I don't have a favorite ${k} yet. What's yours?`;
+  }
+  if ((m = q.match(/^do you (like|love|enjoy) (.+)$/))) {
+    const thing = cleanThing(m[2]), cat = catOf(thing);
+    const likes = Object.values(PAX_FAVS).some(v => v.toLowerCase().includes(thing.split(' ')[0])) || ['food', 'game', 'animal', 'build', 'outside'].includes(cat);
+    if (likes) { PAX_CTX.pending = null; return pick2([`I do! ${cap1(thing)} ${/s$/.test(thing) ? 'are' : 'is'} great. Do you like ${/s$/.test(thing) ? 'them' : 'it'}?`, `Yes! ${pick(FOLLOW[cat] || FOLLOW.other)}`]); }
+    return `I've never really tried ${thing}, but it sounds interesting! Do you like ${/s$/.test(thing) ? 'them' : 'it'}?`;
+  }
+  if ((m = q.match(/^(?:can|could|will|would) you (?:please )?help(?: me)?(?: with (.+))?$/))) return m[1] ? `Sure! What do you need to know about ${cleanThing(m[1])}?` : 'Sure! What do you need help with?';
+  if (/^(can|could) (we|you) (talk|chat)( for a bit| with me)?$/.test(q)) return 'Of course! What do you want to talk about?';
+  if (/^(what do you (like|want) to (do|talk about)|what should we talk about|tell me something( interesting| cool| fun)?|say something)$/.test(q)) {
+    // share something real from its library
+    if (LIB.arts.length) { const A = LIB.arts[Math.floor(Math.random() * LIB.arts.length)]; const s0 = LIB.S[A.first] && LIB.S[A.first][2]; if (s0 && s0.length < 200) return `Here's something I learned: ${s0}`; }
+    return "I like learning new things! Teach me something, or ask me anything.";
+  }
+  return null;
+}
+// ---- when you tell Pax something (not a question): react and ask back, don't parrot it
 function statementReply(text) {
+  const r = statementReply0(text);
+  if (r && /\?$/.test(r) && !(PAX_CTX.pending && PAX_CTX.pending.fact)) PAX_CTX.pending = { kind: 'chat', at: Date.now() };
+  return r;
+}
+function statementReply0(text) {
   let toks = tokenize(text).filter(w => /[a-z0-9']/.test(w));
   let fixed = false;   // "no, actually my dog is Max" → a correction
   while (toks.length > 2 && /^(no|nope|nah|actually|wait|sorry|oh|well|um|uh|correction)$/.test(toks[0])) { fixed = fixed || toks[0] !== 'oh' && toks[0] !== 'well' && toks[0] !== 'um' && toks[0] !== 'uh'; toks.shift(); }
   if (!toks.length) return null;
-  const first = toks[0];
-  if (fixed && (first === 'i' || first === 'my' || first === "i'm" || first === 'we' || first === 'our')) {
-    const said = detok(swapPerson(toks)).replace(/\.$/, '');
-    return 'Oops, thanks for fixing that! Got it: ' + said.charAt(0).toLowerCase() + said.slice(1) + '.';
+  if (fixed) return pick2(["Oops, thanks for fixing that! I'll remember the right one.", 'Got it, I fixed that in my memory. Thanks!']);
+  const t = toks.join(' ').replace(/ '/g, "'").replace(/ n't/g, "n't");
+  let m;
+  // likes / loves
+  if ((m = t.match(/^(?:i|we) (?:really |also |just |kinda |kind of |totally )?(?:like|love|enjoy|adore|am obsessed with|'m obsessed with) (.+)$/))) {
+    const thing = cleanThing(m[1]), cat = catOf(thing), fact = factAbout(thing);
+    const same = Object.values(PAX_FAVS).some(v => v.toLowerCase().startsWith(thing.split(' ')[0]));
+    const lead = same ? pick2(['Me too!', 'Same here!', 'Good taste!']) : pick2(['Ooh, nice!', 'Good taste!', 'Awesome!', 'Cool!']);
+    const fq = pick(FOLLOW[cat] || FOLLOW.other);
+    if (/favorite kind|favorite team/.test(fq)) PAX_CTX.pending = { fact: `my favorite kind of ${thing} is {}`, label: `favorite kind of ${thing}`, cat, at: Date.now() };
+    return fact && Math.random() < 0.7 ? `${lead} ${fact} ${fq}` : `${lead} ${fq}`;
   }
-  if (fixed) return "Thanks for correcting me! I'll remember that instead.";
-  // something about the user: echo it back in Pax's words ("i like snow" → "you like snow")
-  if (first === 'i' || first === 'my' || first === "i'm" || first === 'we' || first === 'our') {
-    const said = detok(swapPerson(toks)).replace(/\.$/, '');
-    const related = relatedFact(toks);
-    const lead = pick(['Got it: ', 'Nice, ', 'Cool, ', 'Okay, ']);
-    return lead + said.charAt(0).toLowerCase() + said.slice(1) + '.' + (related ? ' ' + related : pick([' I\'ll remember that.', '', ' Thanks for telling me!']));
+  // dislikes
+  if ((m = t.match(/^(?:i|we) (?:really |kinda |just )?(?:hate|dislike|can't stand|cannot stand|don't like|do not like|am not a fan of|'m not a fan of) (.+)$/)))
+    return pick2(['Fair enough! What don\'t you like about it?', "That's okay, not everyone does. What do you like instead?"]);
+  // a favorite
+  if ((m = t.match(/^my fav(?:ou?rite|e)? (.+?) (?:is|are) (.+)$/))) {
+    const k = m[1].replace(/s$/, ''), v = cleanThing(m[2]), mine = PAX_FAVS[k];
+    if (mine && v && mine.toLowerCase().startsWith(v.split(' ')[0])) return `No way, mine too! Great minds think alike.`;
+    return mine ? `${cap1(v)}, nice choice! Mine is ${mine}.` : pick2([`${cap1(v)}, nice choice! I'll remember that.`, `Ooh, ${v}! Good pick.`]);
   }
-  // something about Pax
-  if (first === 'you' || first === "you're" || first === 'your') return pick(["Thanks for telling me! I'll remember that.", "Noted! I'm always learning."]);
+  // names
+  if ((m = t.match(/^(?:my|our) (.+?) (?:is|are) (?:named|called) (.+)$/))) {
+    const what = m[1], nm = m[2].split(' ').map(cap1).join(' ');
+    return pick2([`${nm} is a great name for a ${what}!`, `Aw, ${nm}! I'll remember that. What's ${nm} like?`, `${nm}! Love that name.`]);
+  }
+  // feelings
+  if ((m = t.match(/^(?:i'm|i am|im|i feel|i'm feeling|i am feeling|feeling) (?:so |really |very |kinda |a bit |pretty )?((?:not )?[a-z]+)$/))) {
+    const f = m[1].replace(/^not (good|great|ok|okay|well|fine)$/, 'sad');
+    if (/^(happy|good|great|excited|awesome|amazing|fine|ok|okay|glad|proud|relaxed|calm|hyped)$/.test(f)) return pick2(["That's great to hear! What's making your day good?", 'Love that! What happened?', 'Yay! What are you up to?']);
+    if (/^(sad|tired|bored|upset|stressed|sick|mad|angry|lonely|worried|scared|annoyed|frustrated|sleepy|hungry)$/.test(f)) {
+      const r = { tired: "Sounds like you could use some rest. Long day?", sleepy: "Maybe it's time for a nap! 😴", hungry: "Time for a snack! What are you in the mood for?", bored: "Let's fix that! Want a fun fact, a joke, or a question to think about?", sick: "Sorry you're not feeling well. I hope you feel better soon!", mad: "That's frustrating. What happened?", angry: "That's frustrating. What happened?", annoyed: "Ugh, what's bugging you?", frustrated: "Ugh, what's bugging you?" }[f];
+      return r || pick2(["I'm sorry you feel that way. Want to talk about it?", "That's rough. I'm here if you want to chat."]);
+    }
+    return pick2(["Thanks for telling me how you're doing. What's going on?", 'Got it. Want to talk about it?']);
+  }
+  // things you did
+  if ((m = t.match(/^(?:i|we) (?:just |finally |also )?(made|built|drew|wrote|coded|created|finished|bought|got|found|won|beat|played|watched|read|cooked|baked|printed|fixed|learned|started|tried|saw|visited|went to|went) (.+)$/))) {
+    const verb = m[1], cat = catOf(m[2]);
+    if (/^(won|beat|finished|fixed|built|made|created|coded|printed|learned)$/.test(verb)) return pick2(['Nice work! That sounds awesome. ' + pick(FOLLOW[cat] || FOLLOW.other), "That's awesome! " + (cat === 'build' ? 'How does it work?' : 'How did it turn out?'), 'Whoa, cool! How long did it take?']);
+    if (/^(went|went to|visited)$/.test(verb)) return pick2(['Fun! How was it?', 'Ooh, what was the best part?', 'Nice! Did you have a good time?']);
+    return pick2(['How was it?', 'Cool! What did you think of it?', 'Nice! ' + pick(FOLLOW[cat] || FOLLOW.other)]);
+  }
+  // having something
+  if ((m = t.match(/^(?:i|we) (?:have|got|own) (?:a |an |two |three |some |my own )?(.+)$/))) {
+    const cat = catOf(m[1]);
+    return pick2(['Oh cool! ' + pick(FOLLOW[cat] || FOLLOW.other), "That's awesome! Tell me about it!"]);
+  }
+  // facts about you
+  if (/^(my|our|i|i'm|we)\b/.test(t)) return pick2(["Thanks for telling me! I'll remember that.", "Good to know! I'll remember it.", "Got it, that's saved in my memory!", 'Noted! Tell me more if you want.']);
+  // about Pax
+  if (/^(you|you're|your)\b/.test(t)) return pick2(["Thanks for telling me! I'll remember that.", "Noted! I'm always learning."]);
+  // the weather right now
+  if ((m = t.match(/^it'?s? (?:is )?(?:really |so |very )?(snowing|raining|cold|hot|warm|sunny|windy|cloudy|stormy|freezing|nice out|nice outside)\b/))) {
+    const r = { snowing: 'Snow! ❄️ Perfect weather for hot chocolate.', raining: 'Rainy day! Good time to stay in and build something.', cold: 'Brr! Stay warm.', freezing: 'Brr! Stay warm.', hot: 'Stay cool and drink some water!', warm: 'Nice! Sounds like a good day to go outside.', sunny: "Sunny days are the best! ☀️", windy: 'Hold on to your hat!', cloudy: 'A cozy, cloudy day.', stormy: 'Stay safe out there!' }[m[1]];
+    return r || 'Sounds like a nice day!';
+  }
+  // opinions about the world ("pizza is good", "minecraft is the best")
+  if ((m = t.match(/^(.+?) (?:is|are) (?:so |really |very |the |pretty |super )?(good|great|awesome|amazing|cool|fun|the best|best|delicious|tasty|epic|bad|boring|terrible|the worst|worst|gross|overrated|dumb|stupid)$/))) {
+    const good = /good|great|awesome|amazing|cool|fun|best|delicious|tasty|epic/.test(m[2]);
+    return good ? pick2(['I agree! ' + pick(FOLLOW[catOf(m[1])] || FOLLOW.other), "Totally! What's your favorite part?"]) : pick2(['Really? What makes you say that?', 'Fair! What would you pick instead?']);
+  }
   // a fact about the world
-  if (toks.length >= 3) return pick(["Got it, I learned that. Thanks!", "Interesting! I'll remember that.", "Thanks, I added that to what I know."]);
-  return pick(["Tell me more!", "Interesting. What else?", "Okay! Ask me a question, or teach me something."]);
+  if (toks.length >= 3) return pick2(["Interesting, I didn't know that! Thanks for teaching me.", "Ooh, I learned something new. Thanks!", 'Cool fact! I added it to what I know.']);
+  return pick2(["Tell me more!", "Interesting. What else?", "Okay! Ask me a question, or teach me something."]);
 }
 // a short sentence Pax already knows that shares a word with what you said (starter words or what people taught it)
 function relatedFact(toks) {
@@ -1488,9 +1653,13 @@ async function respond(text, hooks = {}) {
     const tp = libTopic(ka[1]);
     if (tp) { const S = libArticleSents(tp.a); PAX_CTX.more = S.slice(3).map(x => x[2]); return { text: S.slice(0, 3).map(x => x[2]).join(' '), ids: [] }; }
   }
-  // 4) small talk
+  // 4) small talk, and real conversation (no parroting)
+  const pt = pendingTalk(text);
+  if (pt) return { text: pt, ids: [] };
   const st = smallTalk(text);
   if (st) return { text: st, ids: [] };
+  const ct = chatTalk(text);
+  if (ct) return { text: ct, ids: [] };
   const known = brain.vocab.length - SPECIAL.length;
   const forced = /^\s*(\/search|search( the web)?( for)?|look up|google)\s+/i.exec(text);
   const raw = forced ? text.slice(forced[0].length) : text;
@@ -1515,7 +1684,7 @@ async function respond(text, hooks = {}) {
       } else if (tf) return { text: detok(tf), ids: tf.map(w => brain.index[w] ?? -1) };
     }
     // a question about YOU that nobody told Pax: don't search the web for it
-    if (!forced && qt.some(w => w === 'my' || w === 'i' || w === 'me' || w === "i'm") && !/\b(how do i|how can i|how should i|how to|should i|can i|where can i|what should i)\b/.test(q.toLowerCase()))
+    if (!forced && (qt.some(w => w === 'my' || w === 'i' || w === "i'm") || /\babout me\b/.test(q.toLowerCase())) && !/\b(how do i|how can i|how should i|how to|should i|can i|where can i|what should i|could i|do i need|tell me|show me|give me|help me)\b/.test(q.toLowerCase()))
       return { text: "I don't know that about you yet. Tell me and I'll remember it!", ids: [] };
     // asked before? answer from memory instantly (and offline)
     if (!forced) { const e = recallAnswer(q); if (e) { PAX_CTX.more = (e.m || []).slice(); return { text: e.a, ids: [] }; } }
@@ -2452,14 +2621,14 @@ async function cloudRespond(text, teachIt, hooks) {
     const r = await fetch(`${SUPABASE_URL}/functions/v1/pax-cloud`, {
       method: 'POST', signal: ctl.signal,
       headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
-      body: JSON.stringify({ token, username: user && user.username, text, teach: teachIt, ctx: { name: PAX_CTX.name, lastTopic: PAX_CTX.lastTopic, more: (PAX_CTX.more || []).slice(0, 20) } }),
+      body: JSON.stringify({ token, username: user && user.username, text, teach: teachIt, ctx: { name: PAX_CTX.name, lastTopic: PAX_CTX.lastTopic, more: (PAX_CTX.more || []).slice(0, 20), pending: PAX_CTX.pending || null } }),
     });
     const d = await r.json();
     if (!r.ok || d.error) throw new Error(d.error || 'cloud ' + r.status);
     cloudFails = 0;
     for (const n of d.notes || []) { addMsg('note', n.text, n.links); persistMsg('note', n.text, n.links || null, hooks.chat); }
     if (d.ctx) {
-      PAX_CTX.lastTopic = d.ctx.lastTopic || ''; PAX_CTX.more = d.ctx.more || [];
+      PAX_CTX.lastTopic = d.ctx.lastTopic || ''; PAX_CTX.more = d.ctx.more || []; PAX_CTX.pending = d.ctx.pending || null;
       if (d.ctx.name && d.ctx.name !== PAX_CTX.name) { PAX_CTX.name = d.ctx.name; PAX_CTX.setName(d.ctx.name); }
     }
     if (d.stats) cloudStats = Object.assign({}, d.stats, { ms: d.ms });
